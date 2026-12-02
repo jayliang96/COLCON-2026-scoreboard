@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>COLCON 2026 積分</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Oswald:wght@500;600;700&family=Michroma&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Oswald:wght@500;600;700&family=Michroma&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 比賽現場的計分台，清楚、硬朗、零歧義
    IDEA: 黑白兩隊的對戰記分板，加上木製 Dice
@@ -193,7 +193,8 @@ nav.top{min-height:60px}
 .lh-l{display:flex;gap:14px;align-items:center;flex-wrap:wrap;min-width:0}.lh-r{text-align:right;min-width:0}
 .clockbox{display:flex;flex-direction:column;align-items:center;line-height:1}
 .btimer{font-family:"Anton","Oswald",sans-serif;font-weight:400;font-size:clamp(40px,min(4.6vw,7.4vh),84px);line-height:1;color:var(--bi);display:inline-flex;align-items:baseline;white-space:nowrap}
-.btimer i{font-style:normal;display:inline-block;width:.56em;text-align:center}.btimer .c{display:inline-block;width:.3em;text-align:center;transform:translateY(-.06em)}
+.btimer i{font-style:normal;display:inline-block;width:.56em;text-align:center}.btimer .w{font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:.86em;letter-spacing:.04em}
+.btimer .c{display:inline-block;width:.3em;text-align:center;transform:translateY(-.06em)}
 .btimer.ready{color:var(--bm)}.btimer.lead{color:var(--acc)}.btimer.warn{color:#d99a00}.btimer.crit{color:#e5372a}.btimer.end{color:var(--bm)}
 .btimer.pause{color:#e5372a;animation:blink 1s steps(2,start) infinite}
 #bsub{font-size:clamp(12px,min(1vw,1.7vh),15px);color:var(--bm);margin-top:2px;min-height:1.2em;white-space:nowrap}
