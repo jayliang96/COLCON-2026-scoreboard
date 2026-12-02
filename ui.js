@@ -73,7 +73,7 @@ function vBoard(){
   HOLD=anim==='full'?mid:null;
   const tag=m.done&&show?'<span class="tag end">終場</span>':m.st?'<span class="tag">進行中</span>':'<span class="tag next">即將開始</span>';
   const win=m.done&&show?r.winner:null;
-  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'} ${win?(win===c?'win':'lose'):''}"><div class="sd">${c==='b'?'Black':'White'}${win===c?'<span class="wtag">WINNER</span>':''}</div><div class="tn"><span class="tnt">${esc(label(mid,c))}</span></div><div class="big num ${show?'':'hidn'}" data-to="${r[c].total}">${show?fmt(r[c].total):'–'}</div></div>`;
+  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'} ${win?(win===c?'win':'lose'):''}"><div class="sd">${c==='b'?'Black':'White'}${win===c?'<span class="wtag">WINNER</span>':''}</div><div class="tn"><span class="tnt">${esc(label(mid,c))}</span></div><div class="big num ${show?'':'hidn'}" data-n="${show?bigN(r[c].total):1}" data-to="${r[c].total}">${show?fmtD(r[c].total):'–'}</div></div>`;
   const verdict=m.done&&show?(r.winner?`${esc(label(mid,r.winner))} 獲勝 · ${r.reason}`:r.reason):(show&&r.replay?'目前同分':'');
   const ko=!isPre(mid)||SCHED.slice(0,12).every(x=>result(x[0]).done);
   const next=SCHED.filter(x=>x[0]!==mid&&!(S.meta[x[0]]||{}).done&&NO(x[0])>NO(mid)).slice(0,3);
@@ -91,7 +91,7 @@ function vBoard(){
   prevTb=tbig;
   const tb=tbUntil&&Date.now()<tbUntil?'tb-'+tbKind:(tbig?'tbig':'');
   const pw=tt0.st==='ready'?0:Math.min(1,Math.max(0,elapsed(tkOf(mid))/DUR))*100;
-  const midHtml=show?`<div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb" data-to="${r.b[k]}">${fmt(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw" data-to="${r.w[k]}">${fmt(r.w[k])}</b></div>`).join('')}`
+  const midHtml=show?`<div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb" data-to="${r.b[k]}">${fmtD(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw" data-to="${r.w[k]}">${fmtD(r.w[k])}</b></div>`).join('')}`
     :`<div class="hidmsg"><b>${m.done?'分數已確認':'計分中'}</b><span>${m.done?'即將揭曉結果':'比分將於終場揭曉'}</span></div>`;
   return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''} ${focus&&tr!=='tr-hide'?'focus':''} ${tr} ${tb} ${tbig&&!show&&tb!=='tb-shrink'?'nmc':''}" data-s="${sty}">
    <section class="hero">

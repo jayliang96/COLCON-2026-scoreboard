@@ -110,7 +110,7 @@ function tick(){
 
 /* ---------- reveal animation ---------- */
 function countUp(el,to,t0,d){
-  const go=now=>{const p=Math.min(1,Math.max(0,(now-t0)/d));el.textContent=p<1?String(Math.floor(to/2*(1-Math.pow(1-p,3)))):fmt(to);if(p<1&&animUntil)requestAnimationFrame(go)};
+  const go=now=>{const p=Math.min(1,Math.max(0,(now-t0)/d));if(p<1)el.textContent=String(Math.floor(to/2*(1-Math.pow(1-p,3))));else el.innerHTML=fmtD(to);if(p<1&&animUntil)requestAnimationFrame(go)};
   el.textContent='0';requestAnimationFrame(go);
 }
 function playReveal(kind){

@@ -49,7 +49,7 @@ nav.top a.on{background:var(--wood);color:#170e04;font-weight:700}
 .mid{background:var(--midbg);display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1vh,12px);padding:clamp(14px,1.6vw,26px)}
 .lead{text-align:center;font-size:clamp(15px,1.2vw,19px);color:var(--bm);padding-bottom:clamp(4px,.8vh,10px);border-bottom:1px solid var(--bl)}
 .lead b{color:var(--bi)}.lead b.num{color:var(--acc);font-size:1.35em}
-.br2{display:grid;grid-template-columns:2.8em minmax(0,1fr) minmax(0,1fr) 2.8em;grid-template-areas:". l l ." "n1 b1 b2 n2";column-gap:6px;row-gap:2px;align-items:center}
+.br2{display:grid;grid-template-columns:4.4em minmax(0,1fr) minmax(0,1fr) 4.4em;grid-template-areas:". l l ." "n1 b1 b2 n2";column-gap:6px;row-gap:2px;align-items:center}
 .br2 .lb{grid-area:l;text-align:center;font-size:13px;color:var(--bm)}
 .br2 .nb{grid-area:n1;font-size:clamp(17px,1.5vw,24px)}.br2 .nw{grid-area:n2;text-align:right;font-size:clamp(17px,1.5vw,24px)}
 .bb,.bw{height:10px;border-radius:99px;background:var(--bl);display:flex;overflow:hidden}
@@ -113,7 +113,7 @@ nav.top{min-height:60px}
  .tn{font-size:clamp(18px,min(2.3vw,4vh),38px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .big{font-size:clamp(64px,min(11vw,19vh),210px)}
  .mid{gap:clamp(2px,.8vh,12px);padding:clamp(10px,1.8vh,26px) clamp(12px,1.4vw,26px)}
- .br2{grid-template-columns:2.6em minmax(0,1fr) 5.2em minmax(0,1fr) 2.6em;grid-template-areas:"n1 b1 l b2 n2"}
+ .br2{grid-template-columns:3.7em minmax(0,1fr) 5.2em minmax(0,1fr) 3.7em;grid-template-areas:"n1 b1 l b2 n2"}
  .br2 .lb{font-size:clamp(12px,1.6vh,14px)}.br2 .nb,.br2 .nw{font-size:clamp(15px,min(1.5vw,2.6vh),24px)}
  .bb,.bw{height:clamp(6px,1vh,10px)}
  .lower{min-height:0}
@@ -131,7 +131,7 @@ nav.top{min-height:60px}
  .vs2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
  .brkt{gap:clamp(6px,1.2vh,12px)}.bm{padding:clamp(6px,1.2vh,12px) 14px}.bm .r{padding:clamp(1px,.4vh,4px) 0;font-size:clamp(13px,min(1.1vw,2vh),19px)}.bm .r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
-@media(min-width:961px) and (max-width:1200px) and (min-height:700px){.br2{grid-template-columns:2.6em minmax(0,1fr) minmax(0,1fr) 2.6em;grid-template-areas:". l l ." "n1 b1 b2 n2"}}
+@media(min-width:961px) and (max-width:1200px) and (min-height:700px){.br2{grid-template-columns:4.4em minmax(0,1fr) minmax(0,1fr) 4.4em;grid-template-areas:". l l ." "n1 b1 b2 n2"}}
 
 /* ===== E 簡報：A 精修的骨架（圓角、柔和立體、木色）＋ COLCON 簡報的深藍、立方體網格、Y 記號 ===== */
 .board[data-s=e]{--bb:light-dark(#e8edf3,#0c1c36);--bc:light-dark(#fff,#13284b);--bl:light-dark(#d6dee8,#24406a);--bm:light-dark(#5d6d86,#9db3d1);--bi:light-dark(#13284b,#eef3fa);--acc:light-dark(#2f6fc4,#9cc3e8);--blue:#2f6fc4;--sky:#9cc3e8;--bk:#13284b;--wh:#fff;--midbg:light-dark(#f5f7fa,#102443);position:relative;isolation:isolate}
@@ -244,7 +244,9 @@ body.ctl-on .ctl{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 @media(min-width:961px){
  .board.focus{grid-template-rows:minmax(0,1.9fr) minmax(0,0fr);row-gap:0}
  .pan{container-type:size}
- .board .big,.board[data-s=e] .big{font-size:clamp(64px,min(46cqh,62cqw),400px)}
+ .board .big,.board[data-s=e] .big{font-size:clamp(64px,min(46cqh,58cqw),400px);white-space:nowrap;padding-inline:0 .09em}
+ .board .big[data-n="3"],.board[data-s=e] .big[data-n="3"],.board .big[data-n="2d"],.board[data-s=e] .big[data-n="2d"]{font-size:clamp(56px,min(46cqh,50cqw),380px)}
+ .board .big[data-n="3d"],.board[data-s=e] .big[data-n="3d"]{font-size:clamp(52px,min(46cqh,42cqw),340px)}
  .board.tr-hide{animation:rowsHide .9s cubic-bezier(.65,0,.35,1) both}
  .board.tr-show{animation:rowsShow .9s cubic-bezier(.65,0,.35,1) both}
  .board.tbig .btimer{font-size:clamp(90px,min(12vw,21vh),260px)}
@@ -274,6 +276,9 @@ body.ctl-on .ctl{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .pn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .pnb{display:flex;flex-direction:column;gap:2px;min-height:60px;justify-content:center;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
 .pnb small{font-size:13px;color:var(--mut)}.pnb b{font-size:17px}.pnb.nx{text-align:right}
+/* half points: smaller ".5" so numbers never spill out of their box */
+.dec{font-size:.5em;margin-left:.02em;letter-spacing:0}
+.br2 .num .dec{font-size:.62em}
 /* phone clock */
 .clock{margin-left:auto;font-size:20px;font-weight:700;color:var(--ink)}
 .clock.warn{color:#c98a00}.clock.crit,.clock.pause{color:var(--red)}.clock.ready,.clock.end{color:var(--mut);font-size:16px}
@@ -418,6 +423,9 @@ const NO=id=>+id.slice(1,3);
 const rowOf=mid=>SCHED.find(r=>r[0]===mid);
 const isPre=mid=>{const g=rowOf(mid)[2];return g==='A'||g==='B'};
 const fmt=h=>{const v=h/2;return Number.isInteger(v)?String(v):v.toFixed(1)};
+// half point shown as a small ".5" so big numbers keep their width
+const fmtD=h=>{const s=fmt(h),i=s.indexOf('.');return i<0?s:`${s.slice(0,i)}<small class="dec">${s.slice(i)}</small>`};
+const bigN=h=>{const s=fmt(h);return String(Math.floor(Math.abs(h/2))).length+(s.includes('.')?'d':'')};
 const blank=()=>({st:Array(9).fill(0),tw:[0,1,2,3].map(()=>({h:0,t:0})),rp:[0,0,0,0,0],pk:0,f:[0,0,0],ps:Array(9).fill(0),pt:[],mt:0,ev:[]});
 const sk=(mid,rep,c)=>mid+(rep?'r':'')+'-'+c;
 function side(k){const d=S.sides[k],b=blank();if(!d)return b;for(const x in b)if(Array.isArray(d[x])||typeof d[x]==='number')b[x]=d[x];return b}
@@ -640,7 +648,7 @@ function tick(){
 
 /* ---------- reveal animation ---------- */
 function countUp(el,to,t0,d){
-  const go=now=>{const p=Math.min(1,Math.max(0,(now-t0)/d));el.textContent=p<1?String(Math.floor(to/2*(1-Math.pow(1-p,3)))):fmt(to);if(p<1&&animUntil)requestAnimationFrame(go)};
+  const go=now=>{const p=Math.min(1,Math.max(0,(now-t0)/d));if(p<1)el.textContent=String(Math.floor(to/2*(1-Math.pow(1-p,3))));else el.innerHTML=fmtD(to);if(p<1&&animUntil)requestAnimationFrame(go)};
   el.textContent='0';requestAnimationFrame(go);
 }
 function playReveal(kind){
@@ -729,7 +737,7 @@ function vBoard(){
   HOLD=anim==='full'?mid:null;
   const tag=m.done&&show?'<span class="tag end">終場</span>':m.st?'<span class="tag">進行中</span>':'<span class="tag next">即將開始</span>';
   const win=m.done&&show?r.winner:null;
-  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'} ${win?(win===c?'win':'lose'):''}"><div class="sd">${c==='b'?'Black':'White'}${win===c?'<span class="wtag">WINNER</span>':''}</div><div class="tn"><span class="tnt">${esc(label(mid,c))}</span></div><div class="big num ${show?'':'hidn'}" data-to="${r[c].total}">${show?fmt(r[c].total):'–'}</div></div>`;
+  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'} ${win?(win===c?'win':'lose'):''}"><div class="sd">${c==='b'?'Black':'White'}${win===c?'<span class="wtag">WINNER</span>':''}</div><div class="tn"><span class="tnt">${esc(label(mid,c))}</span></div><div class="big num ${show?'':'hidn'}" data-n="${show?bigN(r[c].total):1}" data-to="${r[c].total}">${show?fmtD(r[c].total):'–'}</div></div>`;
   const verdict=m.done&&show?(r.winner?`${esc(label(mid,r.winner))} 獲勝 · ${r.reason}`:r.reason):(show&&r.replay?'目前同分':'');
   const ko=!isPre(mid)||SCHED.slice(0,12).every(x=>result(x[0]).done);
   const next=SCHED.filter(x=>x[0]!==mid&&!(S.meta[x[0]]||{}).done&&NO(x[0])>NO(mid)).slice(0,3);
@@ -747,7 +755,7 @@ function vBoard(){
   prevTb=tbig;
   const tb=tbUntil&&Date.now()<tbUntil?'tb-'+tbKind:(tbig?'tbig':'');
   const pw=tt0.st==='ready'?0:Math.min(1,Math.max(0,elapsed(tkOf(mid))/DUR))*100;
-  const midHtml=show?`<div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb" data-to="${r.b[k]}">${fmt(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw" data-to="${r.w[k]}">${fmt(r.w[k])}</b></div>`).join('')}`
+  const midHtml=show?`<div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb" data-to="${r.b[k]}">${fmtD(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw" data-to="${r.w[k]}">${fmtD(r.w[k])}</b></div>`).join('')}`
     :`<div class="hidmsg"><b>${m.done?'分數已確認':'計分中'}</b><span>${m.done?'即將揭曉結果':'比分將於終場揭曉'}</span></div>`;
   return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''} ${focus&&tr!=='tr-hide'?'focus':''} ${tr} ${tb} ${tbig&&!show&&tb!=='tb-shrink'?'nmc':''}" data-s="${sty}">
    <section class="hero">

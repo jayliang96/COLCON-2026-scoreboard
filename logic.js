@@ -11,6 +11,9 @@ const NO=id=>+id.slice(1,3);
 const rowOf=mid=>SCHED.find(r=>r[0]===mid);
 const isPre=mid=>{const g=rowOf(mid)[2];return g==='A'||g==='B'};
 const fmt=h=>{const v=h/2;return Number.isInteger(v)?String(v):v.toFixed(1)};
+// half point shown as a small ".5" so big numbers keep their width
+const fmtD=h=>{const s=fmt(h),i=s.indexOf('.');return i<0?s:`${s.slice(0,i)}<small class="dec">${s.slice(i)}</small>`};
+const bigN=h=>{const s=fmt(h);return String(Math.floor(Math.abs(h/2))).length+(s.includes('.')?'d':'')};
 const blank=()=>({st:Array(9).fill(0),tw:[0,1,2,3].map(()=>({h:0,t:0})),rp:[0,0,0,0,0],pk:0,f:[0,0,0],ps:Array(9).fill(0),pt:[],mt:0,ev:[]});
 const sk=(mid,rep,c)=>mid+(rep?'r':'')+'-'+c;
 function side(k){const d=S.sides[k],b=blank();if(!d)return b;for(const x in b)if(Array.isArray(d[x])||typeof d[x]==='number')b[x]=d[x];return b}
