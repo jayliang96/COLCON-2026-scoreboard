@@ -1,7 +1,7 @@
 let sty='a',selT=null,sortK='mu',sortD=-1,bt='auto',db=null,ro=false,edC='b',protOpen=false,resetAsk=false,syncS=['busy','連線中…'];
 const undo=[],pend={},saving={},tmr={};
 try{bt=['light','dark'].includes(localStorage.getItem('colcon-bt'))?localStorage.getItem('colcon-bt'):'auto'}catch(e){}
-try{const s=localStorage.getItem('colcon-style');if(['a','b','c','d'].includes(s))sty=s}catch(e){}
+try{const s=localStorage.getItem('colcon-style');if(['a','b','c','d','e'].includes(s))sty=s}catch(e){}
 try{edC=localStorage.getItem('colcon-c')==='w'?'w':'b'}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -57,7 +57,7 @@ function editSide(mid,fn){
 function nav(v){
   const L=[['board','看板'],['ref','計分'],['stats','分析'],['setup','設定']];
   return `<b class="brand"><img src="logo.png" alt="COLCON"><span class="num">2026</span></b>${L.map(([h,t])=>`<a href="#${h}" class="${v===h||(v==='match'&&h==='ref')?'on':''}">${t}</a>`).join('')}
-  ${v==='board'?`<span class="stsw">${[['a','A 精修'],['b','B 轉播'],['c','C 藍圖'],['d','D 木紋']].map(([k,l])=>`<button class="${sty===k?'on':''}" data-act="sty" data-k="${k}">${l}</button>`).join('')}</span><button class="fsb" data-act="bt">${{auto:'自動',light:'淺色',dark:'深色'}[bt]}</button><button class="fsb" data-act="fs">全螢幕</button>`:''}
+  ${v==='board'?`<span class="stsw">${[['a','A 精修'],['b','B 轉播'],['c','C 藍圖'],['d','D 木紋'],['e','E 簡報']].map(([k,l])=>`<button class="${sty===k?'on':''}" data-act="sty" data-k="${k}">${l}</button>`).join('')}</span><button class="fsb" data-act="bt">${{auto:'自動',light:'淺色',dark:'深色'}[bt]}</button><button class="fsb" data-act="fs">全螢幕</button>`:''}
   <span id="sync" class="sync ${syncS[0]}"><i></i><span>${esc(syncS[1])}</span></span>`;
 }
 const BRK=[['Stair','stair'],['Tower','tower'],['Ramp','ramp'],['Parking','park'],['犯規加分','foul'],['保護分','prot']];
@@ -81,8 +81,8 @@ function vBoard(){
      ${pan('w')}</div>
    </section>
    <div class="lower">
-    ${ko?`<section class="card wide"><h2>淘汰賽</h2><div class="brkt">${['m13','m14','m15','m16'].map(bm).join('')}</div></section>`:stdT('A')+stdT('B')}
-    <section class="upn"><h2 class="uph">接下來</h2>${next.length?`<ol>${next.map(x=>`<li><span class="num nt">${x[1]}</span><div><small>第 ${NO(x[0])} 場 · ${STAGE[x[2]]}</small><div class="vs2"><span>${esc(label(x[0],'b'))}</span><i>vs</i><span>${esc(label(x[0],'w'))}</span></div></div></li>`).join('')}</ol>`:'<p class="mut">沒有後續場次</p>'}</section>
+    ${ko?`<section class="card wide"><h2 data-k="Knockout">淘汰賽</h2><div class="brkt">${['m13','m14','m15','m16'].map(bm).join('')}</div></section>`:stdT('A')+stdT('B')}
+    <section class="upn"><h2 class="uph" data-k="Up Next">接下來</h2>${next.length?`<ol>${next.map(x=>`<li><span class="num nt">${x[1]}</span><div><small>第 ${NO(x[0])} 場 · ${STAGE[x[2]]}</small><div class="vs2"><span>${esc(label(x[0],'b'))}</span><i>vs</i><span>${esc(label(x[0],'w'))}</span></div></div></li>`).join('')}</ol>`:'<p class="mut">沒有後續場次</p>'}</section>
    </div></div>`;
 }
 function bm(mid){
@@ -92,7 +92,7 @@ function bm(mid){
 }
 function stdT(g){
   const s=standings(g);
-  return `<section class="card"><h2>${g} 組積分${s.complete?' · 已完賽':''}</h2><table class="std"><thead><tr><th class="t">#</th><th class="t">隊伍</th><th>勝和負</th><th>積分</th><th>平均分</th></tr></thead><tbody>${s.rows.map((x,i)=>`<tr class="${i<2?'q':''}"><td class="t"><span class="rk num">${i+1}</span></td><td class="t"><span class="tnm" title="${esc(tdisp(x.id))}">${esc(tdisp(x.id))}</span></td><td class="num">${x.W}-${x.D}-${x.L}</td><td class="num pts">${x.p}</td><td class="num">${x.vn?(x.avg/2).toFixed(2):'—'}</td></tr>`).join('')}</tbody></table></section>`;
+  return `<section class="card"><h2 data-k="Group ${g}">${g} 組積分${s.complete?' · 已完賽':''}</h2><table class="std"><thead><tr><th class="t">#</th><th class="t">隊伍</th><th>勝和負</th><th>積分</th><th>平均分</th></tr></thead><tbody>${s.rows.map((x,i)=>`<tr class="${i<2?'q':''}"><td class="t"><span class="rk num">${i+1}</span></td><td class="t"><span class="tnm" title="${esc(tdisp(x.id))}">${esc(tdisp(x.id))}</span></td><td class="num">${x.W}-${x.D}-${x.L}</td><td class="num pts">${x.p}</td><td class="num">${x.vn?(x.avg/2).toFixed(2):'—'}</td></tr>`).join('')}</tbody></table></section>`;
 }
 function vRef(){
   const item=row=>{const id=row[0],m=S.meta[id]||{},r=result(id),st=m.done?'done':m.st?'live':'';
