@@ -1,4 +1,4 @@
-let selT=null,sortK='mu',sortD=-1,bt='auto',db=null,ro=false,edC='b',protOpen=false,resetAsk=false,syncS=['busy','連線中…'];
+let sty='e',selT=null,sortK='mu',sortD=-1,bt='auto',db=null,ro=false,edC='b',protOpen=false,resetAsk=false,syncS=['busy','連線中…'];
 const undo=[],pend={},saving={},tmr={};
 try{bt=['light','dark'].includes(localStorage.getItem('colcon-bt'))?localStorage.getItem('colcon-bt'):'auto'}catch(e){}
 try{edC=localStorage.getItem('colcon-c')==='w'?'w':'b'}catch(e){}
@@ -59,27 +59,29 @@ function nav(v){
   ${v==='board'?`<button class="fsb" data-act="bt">${{auto:'自動',light:'淺色',dark:'深色'}[bt]}</button><button class="fsb" data-act="fs">全螢幕</button>`:''}
   <span id="sync" class="sync ${syncS[0]}"><i></i><span>${esc(syncS[1])}</span></span>`;
 }
-const BRK=[['Stair','stair'],['Tower（前 3 座）','tower'],['Ramp','ramp'],['Parking','park'],['對手犯規加分','foul'],['保護分','prot']];
+const BRK=[['Stair','stair'],['Tower','tower'],['Ramp','ramp'],['Parking','park'],['犯規加分','foul'],['保護分','prot']];
 function liveMid(){return S.live.m&&rowOf(S.live.m)?S.live.m:(SCHED.find(r=>!(S.meta[r[0]]||{}).done)||SCHED[15])[0]}
 function vBoard(){
   const mid=liveMid(),row=rowOf(mid),m=S.meta[mid]||{},r=result(mid);
   const tag=m.done?'<span class="tag end">終場</span>':m.st?'<span class="tag">進行中</span>':'<span class="tag next">即將開始</span>';
   const crown=c=>r.winner===c&&(m.done||r.b.total!==r.w.total)?`<span class="crown">${m.done?'勝':'領先'}</span>`:'';
-  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'}"><div class="sd">${c==='b'?'Black 方':'White 方'}${crown(c)}</div><div class="tn">${esc(label(mid,c))}</div><div class="big num">${fmt(r[c].total)}</div></div>`;
+  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'}"><div class="sd">${c==='b'?'Black':'White'}${crown(c)}</div><div class="tn">${esc(label(mid,c))}</div><div class="big num">${fmt(r[c].total)}</div></div>`;
   const verdict=m.done?(r.winner?`${esc(label(mid,r.winner))} 獲勝 · ${r.reason}`:r.reason):(r.replay?'目前同分':'');
   const ko=!isPre(mid)||SCHED.slice(0,12).every(x=>(S.meta[x[0]]||{}).done);
   const next=SCHED.filter(x=>x[0]!==mid&&!(S.meta[x[0]]||{}).done&&NO(x[0])>NO(mid)).slice(0,3);
-  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''}">
+  const mx=Math.max(1,...BRK.flatMap(([,k])=>[r.b[k],r.w[k]]));
+  const diff=r.b.total-r.w.total;
+  const lead=diff?(m.done?`差距 <b class="num">${fmt(Math.abs(diff))}</b> 分`:`<b>${diff>0?'Black':'White'}</b> 領先 <b class="num">${fmt(Math.abs(diff))}</b> 分`):(m.done?'同分':'目前同分');
+  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''}" data-s="${sty}">
    <section class="hero">
-    <div class="lhead">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span></div>
-    <div class="duel">${pan('b')}
-     <div class="mid">${BRK.map(([l,k])=>`<div class="br"><b class="num">${fmt(r.b[k])}</b><span>${l}</span><b class="num">${fmt(r.w[k])}</b></div>`).join('')}</div>
+    <div class="lhead">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span><span class="verdict">${verdict}</span></div>
+    <div class="duel ${diff>0?'lb':diff<0?'lw':''}">${pan('b')}
+     <div class="mid"><div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb">${fmt(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw">${fmt(r.w[k])}</b></div>`).join('')}</div>
      ${pan('w')}</div>
-    <div class="verdict">${verdict}</div>
    </section>
    <div class="lower">
-    ${ko?`<section class="card wide"><h2>淘汰賽</h2><div class="brkt">${['m13','m14','m15','m16'].map(bm).join('')}</div></section>`:stdT('A')+stdT('B')}
-    <section class="card"><h2>接下來</h2>${next.length?next.map(x=>`<div class="nx"><span class="num nt">${x[1]}</span><span><small>第 ${NO(x[0])} 場 · ${STAGE[x[2]]}</small><br>${esc(label(x[0],'b'))} <i class="mut">vs</i> ${esc(label(x[0],'w'))}</span></div>`).join(''):'<p class="mut">沒有後續場次</p>'}</section>
+    ${ko?`<section class="card wide"><h2 data-k="Knockout">淘汰賽</h2><div class="brkt">${['m13','m14','m15','m16'].map(bm).join('')}</div></section>`:stdT('A')+stdT('B')}
+    <section class="upn"><h2 class="uph" data-k="Up Next">接下來</h2>${next.length?`<ol>${next.map(x=>`<li><span class="num nt">#${NO(x[0])}</span><div><small>${STAGE[x[2]]} · ${x[1]}</small><div class="vs2"><span>${esc(label(x[0],'b'))}</span><i>vs</i><span>${esc(label(x[0],'w'))}</span></div></div></li>`).join('')}</ol>`:'<p class="mut">沒有後續場次</p>'}</section>
    </div></div>`;
 }
 function bm(mid){
@@ -89,7 +91,7 @@ function bm(mid){
 }
 function stdT(g){
   const s=standings(g);
-  return `<section class="card"><h2>${g} 組積分${s.complete?' · 已完賽':''}</h2><table class="std"><thead><tr><th class="t">#</th><th class="t">隊伍</th><th>勝和負</th><th>積分</th><th>平均分</th></tr></thead><tbody>${s.rows.map((x,i)=>`<tr class="${i<2?'q':''}"><td class="t"><span class="rk num">${i+1}</span></td><td class="t">${esc(tdisp(x.id))}</td><td class="num">${x.W}-${x.D}-${x.L}</td><td class="num pts">${x.p}</td><td class="num">${x.vn?(x.avg/2).toFixed(2):'—'}</td></tr>`).join('')}</tbody></table></section>`;
+  return `<section class="card"><h2 data-k="Group ${g}">${g} 組積分${s.complete?' · 已完賽':''}</h2><table class="std"><thead><tr><th class="t">#</th><th class="t">隊伍</th><th>勝和負</th><th>積分</th><th>平均分</th></tr></thead><tbody>${s.rows.map((x,i)=>`<tr class="${i<2?'q':''}"><td class="t"><span class="rk num">${i+1}</span></td><td class="t"><span class="tnm" title="${esc(tdisp(x.id))}">${esc(tdisp(x.id))}</span></td><td class="num">${x.W}-${x.D}-${x.L}</td><td class="num pts">${x.p}</td><td class="num">${x.vn?(x.avg/2).toFixed(1):'—'}</td></tr>`).join('')}</tbody></table></section>`;
 }
 function vRef(){
   const item=row=>{const id=row[0],m=S.meta[id]||{},r=result(id),st=m.done?'done':m.st?'live':'';
