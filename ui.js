@@ -73,7 +73,7 @@ function vBoard(){
   HOLD=anim==='full'?mid:null;
   const tag=m.done&&show?'<span class="tag end">終場</span>':m.st?'<span class="tag">進行中</span>':'<span class="tag next">即將開始</span>';
   const win=m.done&&show?r.winner:null;
-  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'} ${win?(win===c?'win':'lose'):''}"><div class="sd">${c==='b'?'Black':'White'}${win===c?'<span class="wtag">WINNER</span>':''}</div><div class="tn">${esc(label(mid,c))}</div><div class="big num ${show?'':'hidn'}" data-to="${r[c].total}">${show?fmt(r[c].total):'–'}</div></div>`;
+  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'} ${win?(win===c?'win':'lose'):''}"><div class="sd">${c==='b'?'Black':'White'}${win===c?'<span class="wtag">WINNER</span>':''}</div><div class="tn"><span class="tnt">${esc(label(mid,c))}</span></div><div class="big num ${show?'':'hidn'}" data-to="${r[c].total}">${show?fmt(r[c].total):'–'}</div></div>`;
   const verdict=m.done&&show?(r.winner?`${esc(label(mid,r.winner))} 獲勝 · ${r.reason}`:r.reason):(show&&r.replay?'目前同分':'');
   const ko=!isPre(mid)||SCHED.slice(0,12).every(x=>result(x[0]).done);
   const next=SCHED.filter(x=>x[0]!==mid&&!(S.meta[x[0]]||{}).done&&NO(x[0])>NO(mid)).slice(0,3);
@@ -93,7 +93,7 @@ function vBoard(){
   const pw=tt0.st==='ready'?0:Math.min(1,Math.max(0,elapsed(tkOf(mid))/DUR))*100;
   const midHtml=show?`<div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb" data-to="${r.b[k]}">${fmt(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw" data-to="${r.w[k]}">${fmt(r.w[k])}</b></div>`).join('')}`
     :`<div class="hidmsg"><b>${m.done?'分數已確認':'計分中'}</b><span>${m.done?'即將揭曉結果':'比分將於終場揭曉'}</span></div>`;
-  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''} ${focus&&tr!=='tr-hide'?'focus':''} ${tr} ${tb}" data-s="${sty}">
+  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''} ${focus&&tr!=='tr-hide'?'focus':''} ${tr} ${tb} ${tbig&&!show&&tb!=='tb-shrink'?'nmc':''}" data-s="${sty}">
    <section class="hero">
     <div class="lhead"><div class="lh-l">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span></div>
      <div class="clockbox ${tv.cls}" id="cbox"><span id="btimer" class="btimer ${tv.cls}">${digits(tv.txt)}</span><div class="tprog"><i id="tprog" style="width:${pw}%"></i></div><small id="bsub">${tv.sub}</small></div>
@@ -243,11 +243,11 @@ function render(){
   $('nav').innerHTML=nav(R.v);
   document.body.dataset.v=R.v;
   if(R.v==='board'&&((animUntil&&Date.now()<animUntil)||(trUntil&&Date.now()<trUntil)||(tbUntil&&Date.now()<tbUntil))){$('nav').innerHTML=nav(R.v);return}
-  const flip=R.v==='board'?[...document.querySelectorAll('.board .pan .tn')].map(e=>e.getBoundingClientRect()):null,tb0=tbUntil;
+  const flip=R.v==='board'?[...document.querySelectorAll('.board .pan .tnt')].map(e=>e.getBoundingClientRect()):null,tb0=tbUntil;
   VIS=R.v==='board';
   try{app.innerHTML=R.v==='board'?vBoard():R.v==='setup'?vSetup():R.v==='stats'?vStats():R.v==='match'?vMatch(R.mid):vRef()}finally{VIS=false;HOLD=null}
-  if(flip&&flip.length&&tbUntil&&!tb0)document.querySelectorAll('.board .pan .tn').forEach((e,i)=>{const a=flip[i],b=e.getBoundingClientRect();if(!a||!b.width)return;
-    e.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.height/b.height})`,transformOrigin:'top left'},{transform:'none',transformOrigin:'top left'}],{duration:900,easing:'cubic-bezier(.65,0,.35,1)'})});
+  if(flip&&flip.length&&tbUntil&&!tb0)document.querySelectorAll('.board .pan .tnt').forEach((e,i)=>{const a=flip[i],b=e.getBoundingClientRect();if(!a||!b.width||(Math.abs(a.left-b.left)<2&&Math.abs(a.top-b.top)<2))return;
+    e.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width})`,transformOrigin:'top left'},{transform:'none',transformOrigin:'top left'}],{duration:900,easing:'cubic-bezier(.65,0,.35,1)'})});
 }
 
 /* ---------- events ---------- */
