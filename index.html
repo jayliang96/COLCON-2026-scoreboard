@@ -34,6 +34,7 @@ nav.top a.on{background:var(--wood);color:#170e04;font-weight:700}
 .board{--bb:light-dark(#efeeea,#0a0a0b);--bc:light-dark(#fff,#161618);--bl:light-dark(#e2e1dc,#27272a);--bm:light-dark(#76756f,#8f8f8a);--bi:light-dark(#141414,#ededea);--acc:var(--wood);--midbg:light-dark(#f3f2ee,#141416);--bk:#060606;--wh:#fbfbf9;
  background:var(--bb);color:var(--bi);min-height:calc(100vh - 60px);padding:clamp(16px,2.4vw,40px);display:flex;flex-direction:column;gap:clamp(16px,2vw,32px)}
 .board.lt{color-scheme:light}.board.dk{color-scheme:dark}
+.board{overflow-x:clip}
 .board .mut{color:var(--bm)}
 .lhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:clamp(17px,1.5vw,24px);margin-bottom:clamp(10px,1.2vw,18px)}
 .tag{background:var(--red);color:#fff;border-radius:6px;padding:2px 10px;font-size:.78em;font-weight:700}
@@ -428,7 +429,9 @@ const fmtD=h=>{const s=fmt(h),i=s.indexOf('.');return i<0?s:`${s.slice(0,i)}<sma
 const bigN=h=>{const s=fmt(h);return String(Math.floor(Math.abs(h/2))).length+(s.includes('.')?'d':'')};
 const blank=()=>({st:Array(9).fill(0),tw:[0,1,2,3].map(()=>({h:0,t:0})),rp:[0,0,0,0,0],pk:0,f:[0,0,0],ps:Array(9).fill(0),pt:[],mt:0,ev:[]});
 const sk=(mid,rep,c)=>mid+(rep?'r':'')+'-'+c;
-function side(k){const d=S.sides[k],b=blank();if(!d)return b;for(const x in b)if(Array.isArray(d[x])||typeof d[x]==='number')b[x]=d[x];return b}
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+// sides are stored with arrays as index-keyed objects (so two phones can merge edits); accept both shapes
+function side(k){const d=S.sides[k],b=blank();if(!d)return b;for(const x in b){let v=d[x];if(isObj(v)&&Array.isArray(b[x]))v=b[x].map((z,i)=>v[i]!==undefined?v[i]:z);if(Array.isArray(v)||typeof v==='number')b[x]=v}return b}
 function calc(a,o){
   const stv=arr=>arr.reduce((s,n,i)=>s+n*ST[i/3|0][i%3],0);
   const tv=a.tw.map(x=>TW[x.h][x.t]);
@@ -680,6 +683,10 @@ function flash(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 
 /* ---------- storage ---------- */
 const busy=p=>(p in pend)||saving[p];
+const base={},retryN={};   // base: last state confirmed by the store, per path; writes send only what changed since then
+function toDB(path,d){if(!path.startsWith('sides/'))return d;const o={...d};for(const k of ['st','ps','rp','f','tw'])if(Array.isArray(o[k]))o[k]=Object.fromEntries(o[k].map((v,i)=>[i,v]));return o}
+function diff(a,b){if(!isObj(a)||!isObj(b))return JSON.stringify(a)===JSON.stringify(b)?undefined:a;const o={};let n=0;for(const k in a){const d=diff(a[k],b[k]);if(d!==undefined){o[k]=d;n++}}return n?o:undefined}
+function deepMerge(b,p){if(!isObj(b)||!isObj(p))return p;const o={...b};for(const k in p)o[k]=deepMerge(b[k],p[k]);return o}
 function saveLocal(){try{localStorage.setItem('colcon-state',JSON.stringify(S));localStorage.setItem('colcon-timers',JSON.stringify(T))}catch(e){}}
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem('colcon-state')||'null');if(j)Object.assign(S,j);Object.assign(T,JSON.parse(localStorage.getItem('colcon-timers')||'{}'))}catch(e){}}
 function save(path,data){
@@ -687,16 +694,29 @@ function save(path,data){
   pend[path]=data;clearTimeout(tmr[path]);setSync('busy','儲存中…');
   tmr[path]=setTimeout(()=>flush(path),250);
 }
-async function put(path,data){try{await db.doc(path).set(data);return true}catch(e){
-  if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,500+Math.random()*700));try{await db.doc(path).set(data);return true}catch(e2){e=e2}}
-  if(e&&e.code==='invalid_argument'){ro=true;setSync('ro','唯讀：此帳號沒有寫入權限');render()}
-  else if(e&&e.code==='quota_exceeded')setSync('bad','資料庫已滿，請到設定清除舊資料');
-  else setSync('bad','儲存失敗，請檢查網路');
-  return false}}
+async function put(path,data){
+  const full=toDB(path,data),b0=base[path];
+  const once=async()=>{
+    if(b0){const p=diff(full,b0);if(p===undefined)return;try{await db.doc(path).update(p);base[path]=deepMerge(b0,p);return}catch(e){if(!(e&&e.code==='invalid_argument'))throw e}}
+    await db.doc(path).set(full);base[path]=full;   // first write, or the document was removed elsewhere
+  };
+  try{await once();return true}catch(e){
+    const c=e&&e.code;
+    if(c==='invalid_argument'){ro=true;setSync('ro','唯讀：此帳號沒有寫入權限');render();return false}
+    if(c==='quota_exceeded'){setSync('bad','資料庫已滿，請到設定清除舊資料');return false}
+    return 'retry';
+  }}
 async function flush(path){
   if(saving[path]||!(path in pend))return;
   saving[path]=true;const d=pend[path];delete pend[path];
   const ok=await put(path,d);saving[path]=false;
+  if(ok==='retry'){                         // network trouble: keep the edit and try again, newest data wins
+    if(!(path in pend))pend[path]=d;
+    const n=retryN[path]=(retryN[path]||0)+1,wait=Math.min(10000,1000*2**Math.min(n,4));
+    setSync('bad',`連線中斷：${Object.keys(pend).length} 筆修改暫存在這台裝置，恢復後自動送出`);
+    clearTimeout(tmr[path]);tmr[path]=setTimeout(()=>flush(path),wait);return;
+  }
+  retryN[path]=0;
   if(path in pend)return flush(path);
   if(ok&&!Object.keys(pend).length&&!Object.values(saving).some(Boolean))setSync('ok','已同步');
 }
@@ -966,7 +986,7 @@ async function wipe(){
   S.sides={};S.meta={};S.live={};undo.length=0;
   if(!db){saveLocal();render();return}
   setSync('busy','清除中…');render();
-  try{for(const k of sides)await db.doc('sides/'+k).delete();for(const k of ms)await db.doc('matches/'+k).delete();await db.doc('event/live').delete();setSync('ok','已同步')}
+  try{for(const k of sides){await db.doc('sides/'+k).delete();delete base['sides/'+k]}for(const k of ms){await db.doc('matches/'+k).delete();delete base['matches/'+k]}await db.doc('event/live').delete();delete base['event/live'];setSync('ok','已同步')}
   catch(x){setSync('bad','清除未完成，請再試一次')}
 }
 async function doImport(){
@@ -978,9 +998,10 @@ async function doImport(){
   for(const k in j.sides)if(/^m\d\dr?-[bw]$/.test(k))S.sides[k]=j.sides[k];
   if(!db){saveLocal();render();flash('已匯入');return}
   setSync('busy','匯入中…');
-  await put('event/cfg',S.cfg);await put('event/live',S.live);
-  for(const k in S.meta)await put('matches/'+k,S.meta[k]);
-  for(const k in S.sides)await put('sides/'+k,S.sides[k]);
+  save('event/cfg',S.cfg);save('event/live',S.live);   // queued: retried automatically if the network drops
+  for(const k in S.meta)save('matches/'+k,S.meta[k]);
+  for(const k in S.sides)save('sides/'+k,S.sides[k]);
+  await new Promise(r=>setTimeout(r,600));
   setSync('ok','已同步');render();flash('已匯入');
 }
 
@@ -1009,11 +1030,11 @@ render();
   const timer=setTimeout(()=>setSync('bad','暫時連不到資料，畫面可能不是最新'),10000);
   const fin=s=>{if(!s.metadata.fromCache){clearTimeout(timer);if(!Object.keys(pend).length)setSync(ro?'ro':'ok',ro?'唯讀：此帳號沒有寫入權限':'已同步')}};
   const fail=()=>{clearTimeout(timer);setSync('bad','連線中斷，請重新整理頁面')};
-  const sub=(col,apply)=>db.collection(col).onSnapshot(s=>{for(const ch of s.docChanges()){const p=col+'/'+ch.doc.id;if(busy(p))continue;apply(ch.doc.id,ch.type==='removed'?null:ch.doc.data())}fin(s);render()},fail);
+  const sub=(col,apply)=>db.collection(col).onSnapshot(s=>{for(const ch of s.docChanges()){const p=col+'/'+ch.doc.id;if(busy(p))continue;const v=ch.type==='removed'?null:ch.doc.data();if(v)base[p]=v;else delete base[p];apply(ch.doc.id,v)}fin(s);render()},fail);
   sub('sides',(id,v)=>{if(v)S.sides[id]=v;else delete S.sides[id]});
   sub('matches',(id,v)=>{if(v)S.meta[id]=v;else delete S.meta[id]});
   sub('timers',(id,v)=>{const pv=T[id];if(v)T[id]=v;else delete T[id];if(pv&&pv.st==='run'&&v&&v.st==='pause'&&route().v==='board'&&soundOn)SFX.horn()});
-  try{room=await claude.use('room');if(room)room.on('tick',p=>{if(route().v==='board'||!p||typeof p.el!=='number'||typeof p.tk!=='string')return;const t=tget(p.tk);if(t.st!=='run')return;const loc=t.base+(Date.now()-t.at);const want=Math.max(-5000,Math.min(5000,p.el-loc)),dd=want-corr;if(Math.abs(dd)>250)corr+=Math.max(-150,Math.min(150,dd))})}catch(x){room=null}
+  try{room=await claude.use('room');if(room)room.on('tick',p=>{if(route().v==='board'||!p||typeof p.el!=='number'||typeof p.tk!=='string')return;const t=tget(p.tk);if(t.st!=='run')return;const loc=t.base+(Date.now()-t.at);const want=Math.max(-30000,Math.min(30000,p.el-loc)),dd=want-corr;if(Math.abs(dd)>1000)corr=want;else if(Math.abs(dd)>250)corr+=Math.max(-150,Math.min(150,dd))})}catch(x){room=null}
   sub('event',(id,v)=>{if(id==='cfg')S.cfg=v||{teams:{},tie:{}};if(id==='live')S.live=v||{}});
 })();
 }</script></body></html>

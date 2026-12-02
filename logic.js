@@ -16,7 +16,9 @@ const fmtD=h=>{const s=fmt(h),i=s.indexOf('.');return i<0?s:`${s.slice(0,i)}<sma
 const bigN=h=>{const s=fmt(h);return String(Math.floor(Math.abs(h/2))).length+(s.includes('.')?'d':'')};
 const blank=()=>({st:Array(9).fill(0),tw:[0,1,2,3].map(()=>({h:0,t:0})),rp:[0,0,0,0,0],pk:0,f:[0,0,0],ps:Array(9).fill(0),pt:[],mt:0,ev:[]});
 const sk=(mid,rep,c)=>mid+(rep?'r':'')+'-'+c;
-function side(k){const d=S.sides[k],b=blank();if(!d)return b;for(const x in b)if(Array.isArray(d[x])||typeof d[x]==='number')b[x]=d[x];return b}
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+// sides are stored with arrays as index-keyed objects (so two phones can merge edits); accept both shapes
+function side(k){const d=S.sides[k],b=blank();if(!d)return b;for(const x in b){let v=d[x];if(isObj(v)&&Array.isArray(b[x]))v=b[x].map((z,i)=>v[i]!==undefined?v[i]:z);if(Array.isArray(v)||typeof v==='number')b[x]=v}return b}
 function calc(a,o){
   const stv=arr=>arr.reduce((s,n,i)=>s+n*ST[i/3|0][i%3],0);
   const tv=a.tw.map(x=>TW[x.h][x.t]);
