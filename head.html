@@ -174,7 +174,7 @@ nav.top{min-height:60px}
 @media(min-width:961px){
  body[data-v=board]{overflow:hidden}
  body[data-v=board] nav.top{flex-wrap:nowrap;height:60px}
- .board{height:calc(100vh - 60px);min-height:0;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:clamp(12px,2.2vh,36px) clamp(16px,2.2vw,40px);gap:clamp(10px,2vh,28px)}
+ .board{height:calc(100vh - 60px);min-height:0;overflow:hidden;display:grid;grid-template-rows:minmax(0,1.2fr) minmax(min-content,1fr);padding:clamp(12px,2.2vh,36px) clamp(16px,2.2vw,40px);gap:clamp(10px,2vh,28px)}
  .hero{min-height:0;display:flex;flex-direction:column}
  .lhead{margin-bottom:clamp(6px,1.2vh,16px);font-size:clamp(15px,min(1.4vw,2.4vh),24px)}
  .duel{flex:1;min-height:0}
@@ -189,10 +189,10 @@ nav.top{min-height:60px}
  .bb,.bw{height:clamp(6px,1vh,10px)}
  .lower{min-height:0}
  .lower>*{min-height:0;overflow:hidden}
- .lower{max-height:44vh}
+ .lower>.card{display:flex;flex-direction:column}.lower>.card>.std{flex:1;height:100%}.lower>.card>.brkt{flex:1;align-content:space-evenly}
  .card{padding:clamp(10px,1.8vh,24px) clamp(12px,1.4vw,24px)}
  .card h2{margin-bottom:clamp(4px,.8vh,10px)}
- .std{table-layout:fixed;font-size:clamp(13px,min(1.15vw,2vh),19px)}
+ .std{table-layout:fixed;font-size:clamp(13px,min(1.25vw,2.3vh),21px)}
  .std th:nth-child(1){width:2.4em}.std th:nth-child(3){width:4.4em}.std th:nth-child(4){width:3em}.std th:nth-child(5){width:4.4em}
  .std td{padding:clamp(2px,.75vh,7px) 6px}.std th{padding:clamp(2px,.5vh,4px) 6px}
  .std td.t{white-space:nowrap;overflow:hidden}.tnm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
