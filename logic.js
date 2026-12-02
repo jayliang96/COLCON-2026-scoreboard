@@ -6,13 +6,19 @@ const STAGE={A:'A 組預賽',B:'B 組預賽',SF1:'四強一',SF2:'四強二',T3:
 const SCHED=[['m01','18:40','A','A1','A2'],['m02','18:48','B','B1','B2'],['m03','18:56','A','A3','A4'],['m04','19:04','B','B3','B4'],['m05','19:12','A','A3','A1'],['m06','19:20','B','B3','B1'],['m07','19:28','A','A4','A2'],['m08','19:36','B','B4','B2'],['m09','19:44','A','A1','A4'],['m10','19:52','B','B1','B4'],['m11','20:00','A','A2','A3'],['m12','20:08','B','B2','B3'],['m13','20:31','SF1','A#1','B#2'],['m14','20:39','SF2','B#1','A#2'],['m15','20:57','T3','L:m13','L:m14'],['m16','21:05','F','W:m13','W:m14']];
 const TEAMS=['A1','A2','A3','A4','B1','B2','B3','B4'];
 const S={cfg:{teams:{},tie:{}},live:{},meta:{},sides:{}};
+let VIS=false,HOLD=null;   // true while rendering the audience board: unrevealed results stay hidden
 const NO=id=>+id.slice(1,3);
 const rowOf=mid=>SCHED.find(r=>r[0]===mid);
 const isPre=mid=>{const g=rowOf(mid)[2];return g==='A'||g==='B'};
 const fmt=h=>{const v=h/2;return Number.isInteger(v)?String(v):v.toFixed(1)};
+// half point shown as a small ".5" so big numbers keep their width
+const fmtD=h=>{const s=fmt(h),i=s.indexOf('.');return i<0?s:`${s.slice(0,i)}<small class="dec">${s.slice(i)}</small>`};
+const bigN=h=>{const s=fmt(h);return String(Math.floor(Math.abs(h/2))).length+(s.includes('.')?'d':'')};
 const blank=()=>({st:Array(9).fill(0),tw:[0,1,2,3].map(()=>({h:0,t:0})),rp:[0,0,0,0,0],pk:0,f:[0,0,0],ps:Array(9).fill(0),pt:[],mt:0,ev:[]});
 const sk=(mid,rep,c)=>mid+(rep?'r':'')+'-'+c;
-function side(k){const d=S.sides[k],b=blank();if(!d)return b;for(const x in b)if(Array.isArray(d[x])||typeof d[x]==='number')b[x]=d[x];return b}
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+// sides are stored with arrays as index-keyed objects (so two phones can merge edits); accept both shapes
+function side(k){const d=S.sides[k],b=blank();if(!d)return b;for(const x in b){let v=d[x];if(isObj(v)&&Array.isArray(b[x]))v=b[x].map((z,i)=>v[i]!==undefined?v[i]:z);if(Array.isArray(v)||typeof v==='number')b[x]=v}return b}
 function calc(a,o){
   const stv=arr=>arr.reduce((s,n,i)=>s+n*ST[i/3|0][i%3],0);
   const tv=a.tw.map(x=>TW[x.h][x.t]);
@@ -27,7 +33,8 @@ function result(mid){
   const m=S.meta[mid]||{},pre=isPre(mid),rep=!!m.rep&&!pre;
   const A=side(sk(mid,rep,'b')),B=side(sk(mid,rep,'w'));
   const b=calc(A,B),w=calc(B,A),o=m.o||'n';
-  const r={b,w,done:!!m.done,o,pre,rep,winner:null,draw:false,replay:false,reason:'',valid:pre&&o==='n'};
+  const hid=VIS&&((S.cfg.mode==='reveal'&&m.done&&!m.rv)||HOLD===mid);   // HOLD: standings wait until the reveal animation ends
+  const r={b,w,done:!!m.done&&!hid,hid,o,pre,rep,winner:null,draw:false,replay:false,reason:'',valid:pre&&o==='n'};
   if(o==='b'){r.winner='w';r.reason='Black 判負'}
   else if(o==='w'){r.winner='b';r.reason='White 判負'}
   else if(o==='x'){r.reason='雙方判負'}
@@ -79,7 +86,7 @@ function label(mid,c){const t=teamOf(mid,c);return t?tdisp(t):SLOT[rowOf(mid)[c=
 const CATS=[['stair','Stair'],['tower','Tower'],['ramp','Ramp'],['park','Parking']];
 const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
 function timing(a,m){
-  if(!m.t0)return null;const pos=(a.ev||[]).filter(e=>e.d>0);if(!pos.length)return null;
+  if(!m.t0&&!m.tm)return null;const pos=(a.ev||[]).filter(e=>e.d>0);if(!pos.length)return null;
   if(pos.filter(e=>e.t>=-5&&e.t<=200).length/pos.length<.6)return null;
   const tot=pos.reduce((s,e)=>s+e.d,0),rp=pos.filter(e=>e.k==='ramp');
   return {first:Math.max(0,Math.min(...pos.map(e=>e.t))),ramp:rp.length?Math.max(...rp.map(e=>e.t)):null,late:pos.filter(e=>e.t>=150).reduce((s,e)=>s+e.d,0)/tot};

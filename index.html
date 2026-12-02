@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>COLCON 2026 積分</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Oswald:wght@500;600;700&family=Michroma&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Oswald:wght@500;600;700&family=Michroma&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 比賽現場的計分台，清楚、硬朗、零歧義
    IDEA: 黑白兩隊的對戰記分板，加上木製 Dice
@@ -34,6 +34,7 @@ nav.top a.on{background:var(--wood);color:#170e04;font-weight:700}
 .board{--bb:light-dark(#efeeea,#0a0a0b);--bc:light-dark(#fff,#161618);--bl:light-dark(#e2e1dc,#27272a);--bm:light-dark(#76756f,#8f8f8a);--bi:light-dark(#141414,#ededea);--acc:var(--wood);--midbg:light-dark(#f3f2ee,#141416);--bk:#060606;--wh:#fbfbf9;
  background:var(--bb);color:var(--bi);min-height:calc(100vh - 60px);padding:clamp(16px,2.4vw,40px);display:flex;flex-direction:column;gap:clamp(16px,2vw,32px)}
 .board.lt{color-scheme:light}.board.dk{color-scheme:dark}
+.board{overflow-x:clip}
 .board .mut{color:var(--bm)}
 .lhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:clamp(17px,1.5vw,24px);margin-bottom:clamp(10px,1.2vw,18px)}
 .tag{background:var(--red);color:#fff;border-radius:6px;padding:2px 10px;font-size:.78em;font-weight:700}
@@ -49,7 +50,7 @@ nav.top a.on{background:var(--wood);color:#170e04;font-weight:700}
 .mid{background:var(--midbg);display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1vh,12px);padding:clamp(14px,1.6vw,26px)}
 .lead{text-align:center;font-size:clamp(15px,1.2vw,19px);color:var(--bm);padding-bottom:clamp(4px,.8vh,10px);border-bottom:1px solid var(--bl)}
 .lead b{color:var(--bi)}.lead b.num{color:var(--acc);font-size:1.35em}
-.br2{display:grid;grid-template-columns:2.8em minmax(0,1fr) minmax(0,1fr) 2.8em;grid-template-areas:". l l ." "n1 b1 b2 n2";column-gap:6px;row-gap:2px;align-items:center}
+.br2{display:grid;grid-template-columns:4.4em minmax(0,1fr) minmax(0,1fr) 4.4em;grid-template-areas:". l l ." "n1 b1 b2 n2";column-gap:6px;row-gap:2px;align-items:center}
 .br2 .lb{grid-area:l;text-align:center;font-size:13px;color:var(--bm)}
 .br2 .nb{grid-area:n1;font-size:clamp(17px,1.5vw,24px)}.br2 .nw{grid-area:n2;text-align:right;font-size:clamp(17px,1.5vw,24px)}
 .bb,.bw{height:10px;border-radius:99px;background:var(--bl);display:flex;overflow:hidden}
@@ -113,7 +114,7 @@ nav.top{min-height:60px}
  .tn{font-size:clamp(18px,min(2.3vw,4vh),38px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .big{font-size:clamp(64px,min(11vw,19vh),210px)}
  .mid{gap:clamp(2px,.8vh,12px);padding:clamp(10px,1.8vh,26px) clamp(12px,1.4vw,26px)}
- .br2{grid-template-columns:2.6em minmax(0,1fr) 5.2em minmax(0,1fr) 2.6em;grid-template-areas:"n1 b1 l b2 n2"}
+ .br2{grid-template-columns:3.7em minmax(0,1fr) 5.2em minmax(0,1fr) 3.7em;grid-template-areas:"n1 b1 l b2 n2"}
  .br2 .lb{font-size:clamp(12px,1.6vh,14px)}.br2 .nb,.br2 .nw{font-size:clamp(15px,min(1.5vw,2.6vh),24px)}
  .bb,.bw{height:clamp(6px,1vh,10px)}
  .lower{min-height:0}
@@ -131,7 +132,7 @@ nav.top{min-height:60px}
  .vs2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
  .brkt{gap:clamp(6px,1.2vh,12px)}.bm{padding:clamp(6px,1.2vh,12px) 14px}.bm .r{padding:clamp(1px,.4vh,4px) 0;font-size:clamp(13px,min(1.1vw,2vh),19px)}.bm .r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
-@media(min-width:961px) and (max-width:1200px) and (min-height:700px){.br2{grid-template-columns:2.6em minmax(0,1fr) minmax(0,1fr) 2.6em;grid-template-areas:". l l ." "n1 b1 b2 n2"}}
+@media(min-width:961px) and (max-width:1200px) and (min-height:700px){.br2{grid-template-columns:4.4em minmax(0,1fr) minmax(0,1fr) 4.4em;grid-template-areas:". l l ." "n1 b1 b2 n2"}}
 
 /* ===== E 簡報：A 精修的骨架（圓角、柔和立體、木色）＋ COLCON 簡報的深藍、立方體網格、Y 記號 ===== */
 .board[data-s=e]{--bb:light-dark(#e8edf3,#0c1c36);--bc:light-dark(#fff,#13284b);--bl:light-dark(#d6dee8,#24406a);--bm:light-dark(#5d6d86,#9db3d1);--bi:light-dark(#13284b,#eef3fa);--acc:light-dark(#2f6fc4,#9cc3e8);--blue:#2f6fc4;--sky:#9cc3e8;--bk:#13284b;--wh:#fff;--midbg:light-dark(#f5f7fa,#102443);position:relative;isolation:isolate}
@@ -188,6 +189,101 @@ nav.top{min-height:60px}
 .board[data-s=e] .upn li:first-child::before{background:var(--acc)}
 .board[data-s=e] .upn .nt{color:var(--acc);font-family:"Barlow Condensed","Oswald",sans-serif;font-style:italic;font-weight:700;font-size:1.5em}
 
+/* ---------- match clock on the board ---------- */
+.lhead{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
+.lh-l{display:flex;gap:14px;align-items:center;flex-wrap:wrap;min-width:0}.lh-r{text-align:right;min-width:0}
+.clockbox{display:flex;flex-direction:column;align-items:center;line-height:1}
+.btimer{font-family:"Anton","Oswald",sans-serif;font-weight:400;font-size:clamp(40px,min(4.6vw,7.4vh),84px);line-height:1;color:var(--bi);display:inline-flex;align-items:baseline;white-space:nowrap}
+.btimer i{font-style:normal;display:inline-block;width:.56em;text-align:center}.btimer .w{font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:.86em;letter-spacing:.04em}
+.btimer .c{display:inline-block;width:.3em;text-align:center;transform:translateY(-.06em)}
+.btimer.ready{color:var(--bm)}.btimer.lead{color:var(--acc)}.btimer.warn{color:#d99a00}.btimer.crit{color:#e5372a}.btimer.end{color:var(--bm)}
+.btimer.pause{color:#e5372a;animation:blink 1s steps(2,start) infinite}
+#bsub{font-size:clamp(12px,min(1vw,1.7vh),15px);color:var(--bm);margin-top:2px;min-height:1.2em;white-space:nowrap}
+@keyframes blink{50%{opacity:.35}}
+/* hidden scores (reveal mode) */
+.big.hidn{opacity:.22}
+.hidmsg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;text-align:center}
+.hidmsg b{font-size:clamp(22px,min(2vw,3.4vh),34px)}.hidmsg span{opacity:.65;font-size:clamp(13px,min(1vw,1.8vh),16px)}
+/* winner / loser */
+.pan{position:relative}
+.wtag{display:inline-block;margin-left:10px;padding:2px 10px;background:#9cc3e8;color:#13284b;font-family:"Barlow Condensed","Oswald",sans-serif;font-style:italic;font-weight:800;letter-spacing:.06em;opacity:1}
+.pan.win .sd{opacity:1}
+.pan.lose .big,.pan.lose .tn{opacity:.5}
+/* reveal animation (full = reveal mode, short = live mode) */
+@keyframes rowin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes winpop{0%{transform:scale(1)}35%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes losefade{from{opacity:1}to{opacity:.5}}
+@keyframes wtin{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes sweep{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+.anim-full .lead{animation:rowin .5s both}
+.anim-full .br2{opacity:0;animation:rowin .4s ease-out forwards}
+.anim-full .br2:nth-child(2){animation-delay:.6s}.anim-full .br2:nth-child(3){animation-delay:1.05s}.anim-full .br2:nth-child(4){animation-delay:1.5s}
+.anim-full .br2:nth-child(5){animation-delay:1.95s}.anim-full .br2:nth-child(6){animation-delay:2.4s}.anim-full .br2:nth-child(7){animation-delay:2.85s}
+.anim-full .pan.win,.anim-short .pan.win{z-index:2;animation:winpop .9s var(--wd,5.2s) both}
+.anim-short{--wd:0s}
+.anim-full .pan.lose .big,.anim-full .pan.lose .tn,.anim-short .pan.lose .big,.anim-short .pan.lose .tn{animation:losefade .6s var(--wd,5.2s) both}
+.anim-full .wtag,.anim-short .wtag{animation:wtin .5s calc(var(--wd,5.2s) + .1s) both}
+.anim-full .pan.win::after,.anim-short .pan.win::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(156,195,232,.45) 50%,transparent 70%);animation:sweep 1.1s calc(var(--wd,5.2s) + .1s) ease-out both}
+.anim-full .lh-r .verdict,.anim-short .lh-r .verdict{animation:rowin .5s calc(var(--wd,5.2s) + .4s) both}
+@media(prefers-reduced-motion:reduce){.anim-full *,.anim-short *{animation:none!important;opacity:1!important}.anim-full .pan.win::after,.anim-short .pan.win::after{display:none}}
+/* timekeeper control bar (appears on mouse move) */
+.ctl{position:fixed;left:50%;bottom:16px;transform:translate(-50%,12px);z-index:30;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 32px);padding:8px 10px;border-radius:14px;background:rgba(13,13,14,.94);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+body.ctl-on .ctl{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.ctl button{min-height:40px;border:0;border-radius:9px;background:#2a2b2f;color:#fff;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.ctl button.pri{background:#2f6fc4}.ctl button.warn{background:#e5372a}.ctl button.on{background:#fff;color:#111}.ctl button:disabled{opacity:.35}
+.ctl kbd{font:11px/1 system-ui,sans-serif;padding:2px 5px;border-radius:4px;background:rgba(255,255,255,.14)}
+.ctl-t{font-size:13px;color:#aaa;padding:0 6px}.ctl-m{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#aaa;padding-left:8px;margin-left:4px;border-left:1px solid #333}
+@media(prefers-reduced-motion:reduce){.ctl{transition:none}}
+.fsb.snd{background:#2f6fc4;border-radius:8px}
+/* phone clock row: fixed height so the pause button never moves */
+.tbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;height:48px;margin:0 0 8px}
+.tbar .clock{margin:0;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbar .startb{width:112px;min-height:44px}.tbar .startb:disabled{background:var(--line);color:var(--mut);opacity:1}
+/* board focus: lower band hidden from kick-off until the result is out */
+/* board focus: lower band hidden from kick-off until the result is out; transitions eased in and out */
+.board.focus .lower{display:none}
+@media(min-width:961px){
+ .board.focus{grid-template-rows:minmax(0,1.9fr) minmax(0,0fr);row-gap:0}
+ .pan{container-type:size}
+ .board .big,.board[data-s=e] .big{font-size:clamp(64px,min(46cqh,58cqw),400px);white-space:nowrap;padding-inline:0 .09em}
+ .board .big[data-n="3"],.board[data-s=e] .big[data-n="3"],.board .big[data-n="2d"],.board[data-s=e] .big[data-n="2d"]{font-size:clamp(56px,min(46cqh,50cqw),380px)}
+ .board .big[data-n="3d"],.board[data-s=e] .big[data-n="3d"]{font-size:clamp(52px,min(46cqh,42cqw),340px)}
+ .board.tr-hide{animation:rowsHide .9s cubic-bezier(.65,0,.35,1) both}
+ .board.tr-show{animation:rowsShow .9s cubic-bezier(.65,0,.35,1) both}
+ .board.tbig .btimer{font-size:clamp(90px,min(12vw,21vh),260px)}
+ .board.tb-grow .btimer{animation:tGrow .9s cubic-bezier(.65,0,.35,1) both}
+ .board.tb-shrink .btimer{animation:tGrow .9s cubic-bezier(.65,0,.35,1) reverse both}
+ .board.tbig .tprog,.board.tb-grow .tprog,.board.tb-shrink .tprog{display:block}
+ .board.tbig .tprog{width:min(46vw,760px);height:8px}
+ /* reveal mode, in play: team names move to the dead centre of their panel */
+ .board.nmc .pan .tn{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 8%;overflow:visible;-webkit-line-clamp:unset}
+ .board.nmc .pan .tnt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(28px,min(3.4vw,6vh),64px);line-height:1.2}
+ .board.nmc .pan .big{visibility:hidden}
+ .tnt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transform-origin:top left}
+}
+@keyframes rowsHide{from{grid-template-rows:minmax(0,1.9fr) minmax(0,1fr);row-gap:clamp(10px,2vh,28px)}to{grid-template-rows:minmax(0,1.9fr) minmax(0,0fr);row-gap:0}}
+@keyframes rowsShow{from{grid-template-rows:minmax(0,1.9fr) minmax(0,0fr);row-gap:0}to{grid-template-rows:minmax(0,1.9fr) minmax(0,1fr);row-gap:clamp(10px,2vh,28px)}}
+@keyframes tGrow{from{font-size:clamp(40px,min(4.6vw,7.4vh),84px)}to{font-size:clamp(90px,min(12vw,21vh),260px)}}
+@keyframes lowerOut{to{opacity:0;transform:translateY(48px)}}
+@keyframes lowerIn{from{opacity:0;transform:translateY(48px)}}
+.board.tr-hide .lower{animation:lowerOut .5s cubic-bezier(.4,0,1,1) both}
+.board.tr-show .lower{animation:lowerIn .65s .25s cubic-bezier(0,0,.2,1) both}
+/* match-time progress under the clock */
+.tprog{display:none;width:min(34vw,520px);height:6px;margin-top:8px;border-radius:99px;background:var(--bl);overflow:hidden}
+.tprog i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px}
+.clockbox.warn .tprog i{background:#d99a00}.clockbox.crit .tprog i,.clockbox.pause .tprog i{background:#e5372a}
+.mid{transition:background-color .6s cubic-bezier(.65,0,.35,1),color .6s}
+/* previous / next match */
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.pnb{display:flex;flex-direction:column;gap:2px;min-height:60px;justify-content:center;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.pnb small{font-size:13px;color:var(--mut)}.pnb b{font-size:17px}.pnb.nx{text-align:right}
+/* half points: smaller ".5" so numbers never spill out of their box */
+.dec{font-size:.5em;margin-left:.02em;letter-spacing:0}
+.br2 .num .dec{font-size:.62em}
+/* phone clock */
+.clock{margin-left:auto;font-size:20px;font-weight:700;color:var(--ink)}
+.clock.warn{color:#c98a00}.clock.crit,.clock.pause{color:var(--red)}.clock.ready,.clock.end{color:var(--mut);font-size:16px}
+.startb{min-height:40px;border-radius:99px;border:0;background:var(--red);color:#fff;font-weight:700;padding:0 14px;font-size:14px}
 html:fullscreen nav.top{display:none}
 html:fullscreen .board{height:100vh}
 /* stats */
@@ -239,8 +335,6 @@ html:fullscreen .board{height:100vh}
 .ex{padding-left:1.2em;margin:8px 0 0;font-size:14px}.ex li{margin:4px 0}
 .mtrow{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:8px;align-items:center;text-align:center;margin-top:8px}
 .mtrow button{min-height:50px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:22px}.mtrow b{font-size:30px}
-.startb{margin-left:auto;min-height:40px;border-radius:99px;border:0;background:var(--red);color:#fff;font-weight:700;padding:0 14px;font-size:14px}
-.clock{margin-left:auto;font-size:22px;font-weight:700;color:var(--ink)}.clock.over{color:var(--red)}
 /* referee */
 .wrap{max-width:760px;margin:0 auto;padding:12px max(3vw,12px) 110px}
 .gh{font-size:16px;color:var(--mut);font-weight:500;margin:18px 0 8px}
@@ -254,7 +348,7 @@ html:fullscreen .board{height:100vh}
 .back{color:inherit;text-decoration:none;padding:8px 10px 8px 0;min-height:44px;display:inline-flex;align-items:center;font-weight:500;color:var(--ink)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:64px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);text-align:left;line-height:1.25}
-.seg button small{font-size:13px;opacity:.7}.seg button b{font-size:34px}
+.seg button small{font-size:13px;opacity:.7}.seg button b{font-size:34px;flex:none}.seg button>span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .seg button.b.on{background:#000;color:#fff;border-color:var(--wood)}
 .seg button.w.on{background:#fff;color:#000;border-color:var(--wood)}
 .hint{font-size:13px;color:var(--mut);margin:6px 0}
@@ -325,13 +419,19 @@ const STAGE={A:'A 組預賽',B:'B 組預賽',SF1:'四強一',SF2:'四強二',T3:
 const SCHED=[['m01','18:40','A','A1','A2'],['m02','18:48','B','B1','B2'],['m03','18:56','A','A3','A4'],['m04','19:04','B','B3','B4'],['m05','19:12','A','A3','A1'],['m06','19:20','B','B3','B1'],['m07','19:28','A','A4','A2'],['m08','19:36','B','B4','B2'],['m09','19:44','A','A1','A4'],['m10','19:52','B','B1','B4'],['m11','20:00','A','A2','A3'],['m12','20:08','B','B2','B3'],['m13','20:31','SF1','A#1','B#2'],['m14','20:39','SF2','B#1','A#2'],['m15','20:57','T3','L:m13','L:m14'],['m16','21:05','F','W:m13','W:m14']];
 const TEAMS=['A1','A2','A3','A4','B1','B2','B3','B4'];
 const S={cfg:{teams:{},tie:{}},live:{},meta:{},sides:{}};
+let VIS=false,HOLD=null;   // true while rendering the audience board: unrevealed results stay hidden
 const NO=id=>+id.slice(1,3);
 const rowOf=mid=>SCHED.find(r=>r[0]===mid);
 const isPre=mid=>{const g=rowOf(mid)[2];return g==='A'||g==='B'};
 const fmt=h=>{const v=h/2;return Number.isInteger(v)?String(v):v.toFixed(1)};
+// half point shown as a small ".5" so big numbers keep their width
+const fmtD=h=>{const s=fmt(h),i=s.indexOf('.');return i<0?s:`${s.slice(0,i)}<small class="dec">${s.slice(i)}</small>`};
+const bigN=h=>{const s=fmt(h);return String(Math.floor(Math.abs(h/2))).length+(s.includes('.')?'d':'')};
 const blank=()=>({st:Array(9).fill(0),tw:[0,1,2,3].map(()=>({h:0,t:0})),rp:[0,0,0,0,0],pk:0,f:[0,0,0],ps:Array(9).fill(0),pt:[],mt:0,ev:[]});
 const sk=(mid,rep,c)=>mid+(rep?'r':'')+'-'+c;
-function side(k){const d=S.sides[k],b=blank();if(!d)return b;for(const x in b)if(Array.isArray(d[x])||typeof d[x]==='number')b[x]=d[x];return b}
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+// sides are stored with arrays as index-keyed objects (so two phones can merge edits); accept both shapes
+function side(k){const d=S.sides[k],b=blank();if(!d)return b;for(const x in b){let v=d[x];if(isObj(v)&&Array.isArray(b[x]))v=b[x].map((z,i)=>v[i]!==undefined?v[i]:z);if(Array.isArray(v)||typeof v==='number')b[x]=v}return b}
 function calc(a,o){
   const stv=arr=>arr.reduce((s,n,i)=>s+n*ST[i/3|0][i%3],0);
   const tv=a.tw.map(x=>TW[x.h][x.t]);
@@ -346,7 +446,8 @@ function result(mid){
   const m=S.meta[mid]||{},pre=isPre(mid),rep=!!m.rep&&!pre;
   const A=side(sk(mid,rep,'b')),B=side(sk(mid,rep,'w'));
   const b=calc(A,B),w=calc(B,A),o=m.o||'n';
-  const r={b,w,done:!!m.done,o,pre,rep,winner:null,draw:false,replay:false,reason:'',valid:pre&&o==='n'};
+  const hid=VIS&&((S.cfg.mode==='reveal'&&m.done&&!m.rv)||HOLD===mid);   // HOLD: standings wait until the reveal animation ends
+  const r={b,w,done:!!m.done&&!hid,hid,o,pre,rep,winner:null,draw:false,replay:false,reason:'',valid:pre&&o==='n'};
   if(o==='b'){r.winner='w';r.reason='Black 判負'}
   else if(o==='w'){r.winner='b';r.reason='White 判負'}
   else if(o==='x'){r.reason='雙方判負'}
@@ -398,7 +499,7 @@ function label(mid,c){const t=teamOf(mid,c);return t?tdisp(t):SLOT[rowOf(mid)[c=
 const CATS=[['stair','Stair'],['tower','Tower'],['ramp','Ramp'],['park','Parking']];
 const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
 function timing(a,m){
-  if(!m.t0)return null;const pos=(a.ev||[]).filter(e=>e.d>0);if(!pos.length)return null;
+  if(!m.t0&&!m.tm)return null;const pos=(a.ev||[]).filter(e=>e.d>0);if(!pos.length)return null;
   if(pos.filter(e=>e.t>=-5&&e.t<=200).length/pos.length<.6)return null;
   const tot=pos.reduce((s,e)=>s+e.d,0),rp=pos.filter(e=>e.k==='ramp');
   return {first:Math.max(0,Math.min(...pos.map(e=>e.t))),ramp:rp.length?Math.max(...rp.map(e=>e.t)):null,late:pos.filter(e=>e.t>=150).reduce((s,e)=>s+e.d,0)/tot};
@@ -438,7 +539,133 @@ function analysis(){
       tm:tms.length?{n:tms.length,first:mean(tms.map(x=>x.first)),ramp:rps.length?mean(rps):null,late:mean(tms.map(x=>x.late))}:null};
   });
 }
-let sty='e',selT=null,sortK='mu',sortD=-1,bt='auto',db=null,ro=false,edC='b',protOpen=false,resetAsk=false,syncS=['busy','連線中…'];
+/* ---------- match timer (the board computer is the timekeeper) ---------- */
+const DUR=180000,LEAD=3000,POST=3000;
+const T={};                                   // timer docs, keyed by match (+ "r" for a replay)
+let corr=0,soundOn=false,ac=null,master=null,lastEl={},phoneNote={},resetArm=0,mtForce=0,ctlT=null,room=null;
+let animUntil=0,animKind=null,animMid=null,seenVis={};
+const tkOf=mid=>{const m=S.meta[mid]||{};return mid+(m.rep&&!isPre(mid)?'r':'')};
+const tget=tk=>T[tk]||{st:'ready',base:0,at:0};
+function elapsed(tk){const t=tget(tk);return t.st==='run'?t.base+(Date.now()+corr-t.at):t.base}
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const digits=s=>/\d/.test(s)?String(s).split('').map(c=>/\d/.test(c)?`<i>${c}</i>`:c===':'?'<span class="c">:</span>':c).join(''):`<span class="w">${s}</span>`;
+function tset(tk,d){T[tk]=d;save('timers/'+tk,d)}
+function tStart(mid){
+  const tk=tkOf(mid),t=tget(tk),now=Date.now()+corr;
+  if(t.st==='run')return;
+  if(t.st==='ready')tset(tk,{st:'run',base:-LEAD,at:now,pz:[]});
+  else if(t.base<DUR)tset(tk,{...t,st:'run',at:now});
+  const m=S.meta[mid]||{};if(!m.tm||!m.st)setMeta(mid,{tm:1,st:1});
+  if(S.live.m!==mid)setLive(mid);
+}
+function tPause(mid,why){
+  const tk=tkOf(mid),t=tget(tk);if(t.st!=='run')return;
+  const el=elapsed(tk);
+  if(el<0){tset(tk,{st:'ready',base:0,at:0,pz:[]});return}
+  if(el>=DUR)return;
+  tset(tk,{...t,st:'pause',base:el,at:0,pz:[...(t.pz||[]),{el,why:why||'',ts:Date.now()}]});
+  if(soundOn)SFX.horn();
+}
+function tAdj(mid,d){
+  const tk=tkOf(mid),t=tget(tk);if(t.st==='ready')return;
+  const el=elapsed(tk);if(el<0||el>=DUR)return;
+  tset(tk,{...t,base:Math.min(DUR-1000,Math.max(0,t.base-d))});   // d = change in time remaining
+}
+function tReset(mid){tset(tkOf(mid),{st:'ready',base:0,at:0,pz:[]})}
+function schedTarget(mid){const [h,mi]=rowOf(mid)[1].split(':').map(Number),d=new Date();d.setHours(h,mi,0,0);return d.getTime()}
+function tView(mid){
+  const tk=tkOf(mid),t=tget(tk),el=elapsed(tk);
+  if((S.meta[mid]||{}).done)return {txt:'終場',cls:'end',sub:''};
+  if(t.st==='ready'){
+    const diff=schedTarget(mid)-Date.now();let sub='';
+    if(Math.abs(diff)<6*3600e3)sub=diff>0?`${rowOf(mid)[1]} 開賽 · 還有 ${mmss(diff)}`:`表定 ${rowOf(mid)[1]} · 已延遲 ${mmss(-diff)}`;
+    return {txt:'3:00',cls:'ready',sub};
+  }
+  if(el<0)return {txt:String(Math.ceil(-el/1000)),cls:'lead',sub:'準備'};
+  if(el>=DUR)return {txt:'0:00',cls:'end',sub:el<DUR+POST?`終場 · ${Math.ceil((DUR+POST-el)/1000)} 秒後計分`:'終場'};
+  const rem=DUR-el;
+  if(t.st==='pause')return {txt:mmss(rem),cls:'pause',sub:'暫停'};
+  return {txt:mmss(rem),cls:rem<=10000?'crit':rem<=20000?'warn':'',sub:rem<=20000?'禁止維修':''};
+}
+
+/* ---------- sound: original synthesized cues, FRC-like in spirit ---------- */
+function actx(){
+  if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();master=ac.createGain();master.gain.value=.8;master.connect(ac.destination)}
+  if(ac.state==='suspended')ac.resume();return ac;
+}
+function tone(f,t0,d,type,g,f2){
+  const a=actx();if(!a)return;const T0=a.currentTime+t0,o=a.createOscillator(),v=a.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f,T0);if(f2)o.frequency.linearRampToValueAtTime(f2,T0+d);
+  v.gain.setValueAtTime(0,T0);v.gain.linearRampToValueAtTime(g||.2,T0+.012);v.gain.setValueAtTime(g||.2,T0+d*.6);v.gain.exponentialRampToValueAtTime(.001,T0+d);
+  o.connect(v).connect(master);o.start(T0);o.stop(T0+d+.05);
+}
+function brass(f,t0,d,g){
+  const a=actx();if(!a)return;const T0=a.currentTime+t0,lp=a.createBiquadFilter(),v=a.createGain();
+  lp.type='lowpass';lp.frequency.setValueAtTime(900,T0);lp.frequency.linearRampToValueAtTime(2600,T0+.06);
+  v.gain.setValueAtTime(0,T0);v.gain.linearRampToValueAtTime(g||.16,T0+.03);v.gain.setValueAtTime(g||.16,T0+d*.75);v.gain.exponentialRampToValueAtTime(.001,T0+d);
+  for(const det of [-6,6]){const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=det;o.connect(lp);o.start(T0);o.stop(T0+d+.05)}
+  lp.connect(v).connect(master);
+}
+function chime(f,t0){for(const [r,g,d] of [[1,.14,1.4],[2,.035,.8]])tone(f*r,t0,d,'sine',g)}   // soft, low two-note chime
+const SFX={
+  beep:()=>tone(880,0,.14,'square',.1),
+  hi:()=>tone(1320,0,.1,'square',.1),
+  charge:()=>{[[392,0,.13],[523,.14,.13],[659,.28,.13],[784,.42,.28],[659,.74,.13],[784,.88,.7]].forEach(([f,t,d])=>brass(f,t,d))},
+  bell:()=>{chime(587,0);chime(440,.42)},
+  buzzer:()=>{tone(110,0,1.5,'sawtooth',.22);tone(117,0,1.5,'square',.12)},
+  horn:()=>{brass(98,0,1.1,.2);brass(147,0,1.1,.1)},
+  tick:()=>tone(1500,0,.05,'square',.06),
+  fanfare:()=>{[[523,0,.16],[659,.16,.16],[784,.32,.16],[1047,.5,.9]].forEach(([f,t,d])=>brass(f,t,d,.15));brass(523,.5,.9,.08);brass(659,.5,.9,.08)}
+};
+
+/* ---------- 10 Hz loop: clock faces, cues, end-of-match prompt ---------- */
+function tick(){
+  const R=route();
+  if(R.v==='board'){
+    const mid=liveMid(),tk=tkOf(mid),v=tView(mid),e=$('btimer'),s=$('bsub');
+    if(e){if(e.textContent!==v.txt)e.innerHTML=digits(v.txt);e.className='btimer '+v.cls;if(s&&s.textContent!==v.sub)s.textContent=v.sub}
+    const pg=$('tprog'),cb=$('cbox');if(pg){const elx=elapsed(tk);pg.style.width=(tget(tk).st==='ready'?0:Math.min(1,Math.max(0,elx/DUR))*100)+'%'}if(cb)cb.className='clockbox '+v.cls;
+    const t=tget(tk),el=elapsed(tk),pr=lastEl[tk];
+    if(t.st==='run'&&pr!=null&&soundOn){
+      const cross=x=>pr<x&&el>=x;
+      if(cross(-2000)||cross(-1000))SFX.beep();
+      if(cross(0))SFX.charge();
+      if(cross(DUR-20000))SFX.bell();
+      for(let k=9;k>=1;k--)if(cross(DUR-k*1000))SFX.hi();
+      if(cross(DUR))SFX.buzzer();
+    }
+    if(t.st==='run'&&room&&Math.floor(el/1000)!==Math.floor((pr??el)/1000)){try{room.emit('tick',{tk,el})}catch(x){}}
+    lastEl[tk]=t.st==='run'?el:null;
+    if(animUntil&&Date.now()>animUntil){animUntil=0;animKind=null;render()}
+    if(trUntil&&Date.now()>trUntil){trUntil=0;render()}
+    if(tbUntil&&Date.now()>tbUntil){tbUntil=0;render()}
+    if(t.st==='run'&&pr!=null&&pr<DUR&&el>=DUR)setTimeout(render,0);   // 3:00 reached: shrink the clock back
+  }
+  if(R.v==='match'){
+    const tk=tkOf(R.mid),v=tView(R.mid),e=$('clock');
+    const pb=$('pzb');if(pb){const on=tget(tk).st==='run'&&elapsed(tk)<DUR&&!(S.meta[R.mid]||{}).done;if(pb.disabled===on)pb.disabled=!on}
+    if(e){e.textContent=v.cls==='ready'?'未開始':v.cls==='lead'?'準備 '+v.txt:v.cls==='end'?'終場':(v.cls==='pause'?'暫停 ':'⏱ ')+v.txt;e.className='clock num '+v.cls}
+    if(tget(tk).st!=='ready'&&elapsed(tk)>=DUR+POST&&!phoneNote[tk]){phoneNote[tk]=1;flash('終場 3 秒已過：請記錄 Stair／Tower 的終場狀態')}
+  }
+}
+
+/* ---------- reveal animation ---------- */
+function countUp(el,to,t0,d){
+  const go=now=>{const p=Math.min(1,Math.max(0,(now-t0)/d));if(p<1)el.textContent=String(Math.floor(to/2*(1-Math.pow(1-p,3))));else el.innerHTML=fmtD(to);if(p<1&&animUntil)requestAnimationFrame(go)};
+  el.textContent='0';requestAnimationFrame(go);
+}
+function playReveal(kind){
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,root=document.querySelector('.board');if(!root)return;
+  if(reduce){if(soundOn)SFX.fanfare();return}
+  const t0=performance.now();
+  if(kind==='full'){
+    root.querySelectorAll('.br2').forEach((row,i)=>{const at=t0+600+i*450;row.querySelectorAll('.num').forEach(n=>countUp(n,+n.dataset.to,at,400));if(soundOn)setTimeout(SFX.tick,600+i*450)});
+    root.querySelectorAll('.big').forEach(n=>countUp(n,+n.dataset.to,t0+3500,1500));
+    if(soundOn)setTimeout(SFX.fanfare,5300);
+    setTimeout(()=>{const d=document.querySelector('.board .duel');if(d&&d.dataset.lead)d.classList.add(d.dataset.lead)},5200);
+  }else if(soundOn)SFX.fanfare();
+}
+let prevTb,tbUntil=0,tbKind='',prevFocus,trUntil=0,trKind='',sty='e',selT=null,sortK='mu',sortD=-1,bt='auto',db=null,ro=false,edC='b',protOpen=false,resetAsk=false,syncS=['busy','連線中…'];
 const undo=[],pend={},saving={},tmr={};
 try{bt=['light','dark'].includes(localStorage.getItem('colcon-bt'))?localStorage.getItem('colcon-bt'):'auto'}catch(e){}
 try{edC=localStorage.getItem('colcon-c')==='w'?'w':'b'}catch(e){}
@@ -456,23 +683,40 @@ function flash(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 
 /* ---------- storage ---------- */
 const busy=p=>(p in pend)||saving[p];
-function saveLocal(){try{localStorage.setItem('colcon-state',JSON.stringify(S))}catch(e){}}
-function loadLocal(){try{const j=JSON.parse(localStorage.getItem('colcon-state')||'null');if(j)Object.assign(S,j)}catch(e){}}
+const base={},retryN={};   // base: last state confirmed by the store, per path; writes send only what changed since then
+function toDB(path,d){if(!path.startsWith('sides/'))return d;const o={...d};for(const k of ['st','ps','rp','f','tw'])if(Array.isArray(o[k]))o[k]=Object.fromEntries(o[k].map((v,i)=>[i,v]));return o}
+function diff(a,b){if(!isObj(a)||!isObj(b))return JSON.stringify(a)===JSON.stringify(b)?undefined:a;const o={};let n=0;for(const k in a){const d=diff(a[k],b[k]);if(d!==undefined){o[k]=d;n++}}return n?o:undefined}
+function deepMerge(b,p){if(!isObj(b)||!isObj(p))return p;const o={...b};for(const k in p)o[k]=deepMerge(b[k],p[k]);return o}
+function saveLocal(){try{localStorage.setItem('colcon-state',JSON.stringify(S));localStorage.setItem('colcon-timers',JSON.stringify(T))}catch(e){}}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem('colcon-state')||'null');if(j)Object.assign(S,j);Object.assign(T,JSON.parse(localStorage.getItem('colcon-timers')||'{}'))}catch(e){}}
 function save(path,data){
   if(!db){saveLocal();return}
   pend[path]=data;clearTimeout(tmr[path]);setSync('busy','儲存中…');
   tmr[path]=setTimeout(()=>flush(path),250);
 }
-async function put(path,data){try{await db.doc(path).set(data);return true}catch(e){
-  if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,500+Math.random()*700));try{await db.doc(path).set(data);return true}catch(e2){e=e2}}
-  if(e&&e.code==='invalid_argument'){ro=true;setSync('ro','唯讀：此帳號沒有寫入權限');render()}
-  else if(e&&e.code==='quota_exceeded')setSync('bad','資料庫已滿，請到設定清除舊資料');
-  else setSync('bad','儲存失敗，請檢查網路');
-  return false}}
+async function put(path,data){
+  const full=toDB(path,data),b0=base[path];
+  const once=async()=>{
+    if(b0){const p=diff(full,b0);if(p===undefined)return;try{await db.doc(path).update(p);base[path]=deepMerge(b0,p);return}catch(e){if(!(e&&e.code==='invalid_argument'))throw e}}
+    await db.doc(path).set(full);base[path]=full;   // first write, or the document was removed elsewhere
+  };
+  try{await once();return true}catch(e){
+    const c=e&&e.code;
+    if(c==='invalid_argument'){ro=true;setSync('ro','唯讀：此帳號沒有寫入權限');render();return false}
+    if(c==='quota_exceeded'){setSync('bad','資料庫已滿，請到設定清除舊資料');return false}
+    return 'retry';
+  }}
 async function flush(path){
   if(saving[path]||!(path in pend))return;
   saving[path]=true;const d=pend[path];delete pend[path];
   const ok=await put(path,d);saving[path]=false;
+  if(ok==='retry'){                         // network trouble: keep the edit and try again, newest data wins
+    if(!(path in pend))pend[path]=d;
+    const n=retryN[path]=(retryN[path]||0)+1,wait=Math.min(10000,1000*2**Math.min(n,4));
+    setSync('bad',`連線中斷：${Object.keys(pend).length} 筆修改暫存在這台裝置，恢復後自動送出`);
+    clearTimeout(tmr[path]);tmr[path]=setTimeout(()=>flush(path),wait);return;
+  }
+  retryN[path]=0;
   if(path in pend)return flush(path);
   if(ok&&!Object.keys(pend).length&&!Object.values(saving).some(Boolean))setSync('ok','已同步');
 }
@@ -483,7 +727,8 @@ function editSide(mid,fn){
   if(m.done){flash('這場已確認終場；要修改請先按「取消確認」');return}
   const k=sk(mid,!!m.rep&&!isPre(mid),edC),before=JSON.stringify(side(k)),a=JSON.parse(before);
   fn(a);if(JSON.stringify(a)===before)return;
-  if(m.t0){const t=Math.round((Date.now()-m.t0)/1000),Z=blank(),c0=calc(JSON.parse(before),Z),c1=calc(a,Z);
+  const tk0=tkOf(mid),tt=tget(tk0);
+  if(tt.st!=='ready'||m.t0){const t=tt.st!=='ready'?Math.round(elapsed(tk0)/1000):Math.round((Date.now()-m.t0)/1000),Z=blank(),c0=calc(JSON.parse(before),Z),c1=calc(a,Z);
     for(const [q] of CATS)if(c1[q]!==c0[q]){a.ev=(a.ev||[]).slice(-199);a.ev.push({t,k:q,d:c1[q]-c0[q]})}}
   undo.push([k,before,mid]);if(undo.length>80)undo.shift();
   S.sides[k]=a;save('sides/'+k,a);
@@ -496,33 +741,66 @@ function editSide(mid,fn){
 function nav(v){
   const L=[['board','看板'],['ref','計分'],['stats','分析'],['setup','設定']];
   return `<b class="brand"><img src="logo.png" alt="COLCON"><span class="num">2026</span></b>${L.map(([h,t])=>`<a href="#${h}" class="${v===h||(v==='match'&&h==='ref')?'on':''}">${t}</a>`).join('')}
-  ${v==='board'?`<button class="fsb" data-act="bt">${{auto:'自動',light:'淺色',dark:'深色'}[bt]}</button><button class="fsb" data-act="fs">全螢幕</button>`:''}
+  ${v==='board'?`<button class="fsb ${soundOn?'':'snd'}" data-act="snd">${soundOn?'🔊 音效開':'🔈 啟用音效'}</button><button class="fsb" data-act="bt">${{auto:'自動',light:'淺色',dark:'深色'}[bt]}</button><button class="fsb" data-act="fs">全螢幕</button>`:''}
   <span id="sync" class="sync ${syncS[0]}"><i></i><span>${esc(syncS[1])}</span></span>`;
 }
 const BRK=[['Stair','stair'],['Tower','tower'],['Ramp','ramp'],['Parking','park'],['犯規加分','foul'],['保護分','prot']];
 function liveMid(){return S.live.m&&rowOf(S.live.m)?S.live.m:(SCHED.find(r=>!(S.meta[r[0]]||{}).done)||SCHED[15])[0]}
 function vBoard(){
-  const mid=liveMid(),row=rowOf(mid),m=S.meta[mid]||{},r=result(mid);
-  const tag=m.done?'<span class="tag end">終場</span>':m.st?'<span class="tag">進行中</span>':'<span class="tag next">即將開始</span>';
-  const crown=c=>r.winner===c&&(m.done||r.b.total!==r.w.total)?`<span class="crown">${m.done?'勝':'領先'}</span>`:'';
-  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'}"><div class="sd">${c==='b'?'Black':'White'}${crown(c)}</div><div class="tn">${esc(label(mid,c))}</div><div class="big num">${fmt(r[c].total)}</div></div>`;
-  const verdict=m.done?(r.winner?`${esc(label(mid,r.winner))} 獲勝 · ${r.reason}`:r.reason):(r.replay?'目前同分':'');
-  const ko=!isPre(mid)||SCHED.slice(0,12).every(x=>(S.meta[x[0]]||{}).done);
+  const mid=liveMid(),row=rowOf(mid),m=S.meta[mid]||{},reveal=S.cfg.mode==='reveal';
+  VIS=false;const r=result(mid);VIS=true;
+  const show=!reveal||(m.done&&m.rv);                       // may the audience see the numbers?
+  const vis=m.done&&show?'done':show?'live':'hid';
+  const prev=seenVis[mid];seenVis[mid]=vis;
+  if(prev&&prev!=='done'&&vis==='done'&&!animUntil){animKind=prev==='hid'?'full':'short';animMid=mid;animUntil=Date.now()+(animKind==='full'?7600:2600);setTimeout(()=>playReveal(animKind),30)}
+  const anim=animUntil&&animMid===mid?animKind:null;
+  HOLD=anim==='full'?mid:null;
+  const tag=m.done&&show?'<span class="tag end">終場</span>':m.st?'<span class="tag">進行中</span>':'<span class="tag next">即將開始</span>';
+  const win=m.done&&show?r.winner:null;
+  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'} ${win?(win===c?'win':'lose'):''}"><div class="sd">${c==='b'?'Black':'White'}${win===c?'<span class="wtag">WINNER</span>':''}</div><div class="tn"><span class="tnt">${esc(label(mid,c))}</span></div><div class="big num ${show?'':'hidn'}" data-n="${show?bigN(r[c].total):1}" data-to="${r[c].total}">${show?fmtD(r[c].total):'–'}</div></div>`;
+  const verdict=m.done&&show?(r.winner?`${esc(label(mid,r.winner))} 獲勝 · ${r.reason}`:r.reason):(show&&r.replay?'目前同分':'');
+  const ko=!isPre(mid)||SCHED.slice(0,12).every(x=>result(x[0]).done);
   const next=SCHED.filter(x=>x[0]!==mid&&!(S.meta[x[0]]||{}).done&&NO(x[0])>NO(mid)).slice(0,3);
   const mx=Math.max(1,...BRK.flatMap(([,k])=>[r.b[k],r.w[k]]));
-  const diff=r.b.total-r.w.total;
-  const lead=diff?(m.done?`差距 <b class="num">${fmt(Math.abs(diff))}</b> 分`:`<b>${diff>0?'Black':'White'}</b> 領先 <b class="num">${fmt(Math.abs(diff))}</b> 分`):(m.done?'同分':'目前同分');
-  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''}" data-s="${sty}">
+  const diff=show?r.b.total-r.w.total:0;
+  const lead=anim==='full'?'最終比分':diff?(m.done?`差距 <b class="num">${fmt(Math.abs(diff))}</b> 分`:`<b>${diff>0?'Black':'White'}</b> 領先 <b class="num">${fmt(Math.abs(diff))}</b> 分`):(m.done?'同分':'目前同分');
+  const tv=tView(mid),started=tget(tkOf(mid)).st!=='ready';
+  const focus=started&&!(m.done&&show&&!anim);
+  if(prevFocus!==undefined&&prevFocus!==focus&&!trUntil&&performance.now()>2500&&!matchMedia('(prefers-reduced-motion: reduce)').matches){trKind=focus?'hide':'show';trUntil=Date.now()+950}
+  prevFocus=focus;
+  const tr=trUntil&&Date.now()<trUntil?'tr-'+trKind:'';
+  const leadCls=diff>0?'lb':diff<0?'lw':'';
+  const tt0=tget(tkOf(mid)),tbig=tt0.st!=='ready'&&elapsed(tkOf(mid))<DUR&&!m.done;
+  if(prevTb!==undefined&&prevTb!==tbig&&!tbUntil&&performance.now()>2500&&!matchMedia('(prefers-reduced-motion: reduce)').matches){tbKind=tbig?'grow':'shrink';tbUntil=Date.now()+950}
+  prevTb=tbig;
+  const tb=tbUntil&&Date.now()<tbUntil?'tb-'+tbKind:(tbig?'tbig':'');
+  const pw=tt0.st==='ready'?0:Math.min(1,Math.max(0,elapsed(tkOf(mid))/DUR))*100;
+  const midHtml=show?`<div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb" data-to="${r.b[k]}">${fmtD(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw" data-to="${r.w[k]}">${fmtD(r.w[k])}</b></div>`).join('')}`
+    :`<div class="hidmsg"><b>${m.done?'分數已確認':'計分中'}</b><span>${m.done?'即將揭曉結果':'比分將於終場揭曉'}</span></div>`;
+  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''} ${focus&&tr!=='tr-hide'?'focus':''} ${tr} ${tb} ${tbig&&!show&&tb!=='tb-shrink'?'nmc':''}" data-s="${sty}">
    <section class="hero">
-    <div class="lhead">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span><span class="verdict">${verdict}</span></div>
-    <div class="duel ${diff>0?'lb':diff<0?'lw':''}">${pan('b')}
-     <div class="mid"><div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb">${fmt(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw">${fmt(r.w[k])}</b></div>`).join('')}</div>
+    <div class="lhead"><div class="lh-l">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span></div>
+     <div class="clockbox ${tv.cls}" id="cbox"><span id="btimer" class="btimer ${tv.cls}">${digits(tv.txt)}</span><div class="tprog"><i id="tprog" style="width:${pw}%"></i></div><small id="bsub">${tv.sub}</small></div>
+     <div class="lh-r"><span class="verdict">${verdict}</span></div></div>
+    <div class="duel ${anim==='full'?'':leadCls} ${show?'':'hide'}" data-lead="${leadCls}">${pan('b')}
+     <div class="mid">${midHtml}</div>
      ${pan('w')}</div>
    </section>
    <div class="lower">
     ${ko?`<section class="card wide"><h2 data-k="Knockout">淘汰賽</h2><div class="brkt">${['m13','m14','m15','m16'].map(bm).join('')}</div></section>`:stdT('A')+stdT('B')}
     <section class="upn"><h2 class="uph" data-k="Up Next">接下來</h2>${next.length?`<ol>${next.map(x=>`<li><span class="num nt">#${NO(x[0])}</span><div><small>${STAGE[x[2]]} · ${x[1]}</small><div class="vs2"><span>${esc(label(x[0],'b'))}</span><i>vs</i><span>${esc(label(x[0],'w'))}</span></div></div></li>`).join('')}</ol>`:'<p class="mut">沒有後續場次</p>'}</section>
-   </div></div>`;
+   </div>
+   ${ctlBar(mid)}</div>`;
+}
+function ctlBar(mid){
+  const t=tget(tkOf(mid)),m=S.meta[mid]||{},reveal=S.cfg.mode==='reveal',el=elapsed(tkOf(mid));
+  const run=t.st==='run'&&el<DUR;
+  return `<div class="ctl" id="ctl"><span class="ctl-t">計時台 · 第 ${NO(mid)} 場</span>
+   <button data-act="tgo" class="${run?'':'pri'}">${run?'❚❚ 暫停':t.st==='pause'?'▶ 繼續':'▶ 開始'}<kbd>Space</kbd></button>
+   <button data-act="tadj" data-d="-1000">−1 秒<kbd>←</kbd></button><button data-act="tadj" data-d="1000">+1 秒<kbd>→</kbd></button>
+   <button data-act="treset" class="${resetArm&&Date.now()-resetArm<2500?'warn':''}">${resetArm&&Date.now()-resetArm<2500?'再按一次重設':'重設'}<kbd>R</kbd></button>
+   <button data-act="reveal" ${reveal&&m.done&&!m.rv?'class="pri"':'disabled'}>揭曉<kbd>Enter</kbd></button>
+   <span class="ctl-m">比分：<button data-act="mode" data-k="live" class="${reveal?'':'on'}">即時</button><button data-act="mode" data-k="reveal" class="${reveal?'on':''}">終場揭曉</button></span></div>`;
 }
 function bm(mid){
   const row=rowOf(mid),r=result(mid),m=S.meta[mid]||{};
@@ -558,7 +836,8 @@ function vMatch(mid){
   const OUT=[['n','正常'],['b','Black 判負'],['w','White 判負'],['x','雙方判負']];
   const vtxt=r.winner?`${esc(label(mid,r.winner))} ${m.done?'獲勝':'領先'} · ${r.reason}`:r.reason||'同分';
   return `<div class="wrap match ${m.done?'locked':''}">
-  <div class="mh"><div class="mtop"><a href="#ref" class="back">← 場次</a><span>第 ${NO(mid)} 場 · ${STAGE[row[2]]}${rep?' · 重賽':''} · ${row[1]}</span>${m.t0?`<span id="clock" class="clock num" data-t0="${+m.t0}"></span>`:m.done?'':'<button class="startb" data-act="t0">▶ 開始計時</button>'}</div>
+  <div class="mh"><div class="mtop"><a href="#ref" class="back">← 場次</a><span>第 ${NO(mid)} 場 · ${STAGE[row[2]]}${rep?' · 重賽':''} · ${row[1]}</span></div>
+   <div class="tbar"><span id="clock" class="clock num"></span><button id="pzb" class="startb" data-act="tpause" disabled>❚❚ 暫停</button></div>
    <div class="seg">${segB('b')}${segB('w')}</div><p class="hint">正在記錄：<b>${edC==='b'?'Black':'White'} 方</b>的場上狀態</p></div>
   ${m.done?'<div class="note">這場已確認終場，內容已鎖定。要修改請到最下方按「取消確認」。</div>':''}
   ${ro?'<div class="note bad">這個帳號沒有寫入權限，請請擁有者把你分享為 Contributor。</div>':''}
@@ -577,9 +856,9 @@ function vMatch(mid){
    ${!pre&&r.replay&&!m.rep?'<button class="tg warn" data-act="rep" data-v="1">同分 → 開始重賽（重賽從 0 分計，原場紀錄保留）</button>':''}
    ${rep&&!m.done?'<button class="tg ghost" data-act="rep" data-v="0">取消重賽，回到原場比分</button>':''}
    ${rep&&r.o==='n'&&(r.reason==='抽籤'||r.reason.includes('待抽籤'))?`<div class="outs two"><button class="${m.lot==='b'?'on':''}" data-act="lot" data-c="b">Black 抽中</button><button class="${m.lot==='w'?'on':''}" data-act="lot" data-c="w">White 抽中</button></div>`:''}
-   ${m.t0&&!m.done?'<button class="tg ghost" data-act="t0">重新開始計時（按錯時使用）</button>':''}
    ${S.live.m!==mid?'<button class="tg ghost" data-act="live">在看板上投影這場</button>':'<p class="hint">✓ 看板正在投影這場</p>'}
    <button class="tg ${m.done?'ghost':'go'}" data-act="done">${m.done?'取消確認（重新開放修改）':'確認終場（雙方代表無異議）'}</button></section>
+  ${(()=>{const i=SCHED.findIndex(x=>x[0]===mid),pv=SCHED[i-1],nx=SCHED[i+1];return `<nav class="pn">${pv?`<a href="#ref-${pv[0]}" class="pnb"><small>上一場</small><b>← 第 ${NO(pv[0])} 場</b></a>`:'<span></span>'}${nx?`<a href="#ref-${nx[0]}" class="pnb nx"><small>下一場</small><b>第 ${NO(nx[0])} 場 →</b></a>`:'<span></span>'}</nav>`})()}
   ${undo.length&&!m.done?'<button class="undo" data-act="undo">↶ 復原</button>':''}</div>`;
 }
 function vSetup(){
@@ -587,6 +866,7 @@ function vSetup(){
     return t.length?`<h4>${g} 組同積分同平均（抽籤後排順序）</h4>${s.rows.map((x,i)=>x.tied?`<div class="tie"><span class="num">${i+1}</span><span>${esc(tdisp(x.id))}</span><button data-act="tie" data-g="${g}" data-id="${x.id}" data-d="-1" aria-label="上移">↑</button><button data-act="tie" data-g="${g}" data-id="${x.id}" data-d="1" aria-label="下移">↓</button></div>`:'').join('')}`:''}).join('');
   return `<div class="wrap"><h1>設定</h1>
   <section class="sec"><h3>隊名</h3><div class="teams">${TEAMS.map(t=>`<label class="fi"><span class="num">${t}</span><input data-team="${t}" maxlength="40" value="${esc((S.cfg.teams||{})[t]||'')}" placeholder="輸入隊名"></label>`).join('')}</div><p class="hint">離開輸入框就會儲存。</p></section>
+  <section class="sec"><h3>看板比分顯示</h3><div class="outs two"><button class="${S.cfg.mode==='reveal'?'':'on'}" data-act="mode" data-k="live">即時顯示</button><button class="${S.cfg.mode==='reveal'?'on':''}" data-act="mode" data-k="reveal">終場揭曉</button></div><p class="hint">終場揭曉：比賽中看板不顯示比分，裁判確認終場後由計時台按 Enter 播放揭曉動畫。裁判手機一律顯示比分。</p></section>
   <section class="sec"><h3>抽籤順位</h3>${ties||'<p class="hint">目前沒有需要抽籤的同分隊伍。</p>'}</section>
   <section class="sec"><h3>備份</h3><p class="hint">複製這段文字存起來；需要時貼回下方匯入。</p><textarea id="exp" readonly rows="3">${esc(JSON.stringify({cfg:S.cfg,live:S.live,meta:S.meta,sides:S.sides}))}</textarea><button class="tg ghost" data-act="copy">複製備份</button>
    <textarea id="imp" rows="3" placeholder="貼上備份文字"></textarea><button class="tg ghost" data-act="imp">匯入並覆蓋目前資料</button></section>
@@ -646,7 +926,12 @@ function render(){
   if(R.v==='setup'&&document.activeElement&&document.activeElement.matches('#app input,#app textarea'))return;
   $('nav').innerHTML=nav(R.v);
   document.body.dataset.v=R.v;
-  app.innerHTML=R.v==='board'?vBoard():R.v==='setup'?vSetup():R.v==='stats'?vStats():R.v==='match'?vMatch(R.mid):vRef();
+  if(R.v==='board'&&((animUntil&&Date.now()<animUntil)||(trUntil&&Date.now()<trUntil)||(tbUntil&&Date.now()<tbUntil))){$('nav').innerHTML=nav(R.v);return}
+  const flip=R.v==='board'?[...document.querySelectorAll('.board .pan .tnt')].map(e=>e.getBoundingClientRect()):null,tb0=tbUntil;
+  VIS=R.v==='board';
+  try{app.innerHTML=R.v==='board'?vBoard():R.v==='setup'?vSetup():R.v==='stats'?vStats():R.v==='match'?vMatch(R.mid):vRef()}finally{VIS=false;HOLD=null}
+  if(flip&&flip.length&&tbUntil&&!tb0)document.querySelectorAll('.board .pan .tnt').forEach((e,i)=>{const a=flip[i],b=e.getBoundingClientRect();if(!a||!b.width||(Math.abs(a.left-b.left)<2&&Math.abs(a.top-b.top)<2))return;
+    e.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width})`,transformOrigin:'top left'},{transform:'none',transformOrigin:'top left'}],{duration:900,easing:'cubic-bezier(.65,0,.35,1)'})});
 }
 
 /* ---------- events ---------- */
@@ -657,6 +942,9 @@ document.addEventListener('click',async e=>{
   if(act==='bt'){bt={auto:'light',light:'dark',dark:'auto'}[bt];try{localStorage.setItem('colcon-bt',bt)}catch(x){}render();return}
   if(act==='sel'){selT=d.t;render();if(e.target.closest('.ovl,.at'))document.querySelector('.det')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
   if(act==='sort'){if(sortK===d.k)sortD=-sortD;else{sortK=d.k;sortD=-1}render();return}
+  if(act==='snd'){actx();soundOn=!soundOn;if(soundOn)SFX.beep();render();return}
+  if(act==='mode'){S.cfg=JSON.parse(JSON.stringify(S.cfg));S.cfg.mode=d.k;save('event/cfg',S.cfg);render();return}
+  if(R.v==='board'&&['tgo','tadj','treset','reveal'].includes(act)){boardKey(act,d);return}
   if(act==='prot'){protOpen=!protOpen;render();return}
   if(act==='fs'){try{await document.documentElement.requestFullscreen()}catch(x){flash('此視窗不支援全螢幕，請按 F11')}return}
   if(act==='copy'){const t=$('exp');try{await navigator.clipboard.writeText(t.value);flash('已複製')}catch(x){t.select();flash('請手動複製選取的文字')}return}
@@ -681,10 +969,10 @@ document.addEventListener('click',async e=>{
     case 'out':if(m.done){flash('請先取消確認');break}setMeta(mid,{o:d.o,st:1});break;
     case 'rep':if(m.done){flash('請先取消確認');break}setMeta(mid,{rep:d.v==='1'});break;
     case 'lot':if(m.done){flash('請先取消確認');break}setMeta(mid,{lot:d.c});break;
-    case 'done':setMeta(mid,{done:!m.done,st:1});flash(m.done?'已重新開放修改':'已確認終場');break;
+    case 'done':setMeta(mid,m.done?{done:false,rv:0}:{done:true,st:1});flash(m.done?'已重新開放修改':'已確認終場');break;
     case 'live':setLive(mid);break;
-    case 't0':if(m.done){flash('請先取消確認');break}setMeta(mid,{t0:Date.now(),st:1});if(S.live.m!==mid)setLive(mid);flash('開始計時：之後的每次輸入都會記下時間');break;
-    case 'mt':editSide(mid,a=>{a.mt=Math.max(0,(a.mt||0)+ +d.d)});break;
+    case 'tpause':tPause(mid,'主裁判');flash('已暫停：由計時台按空白鍵繼續');render();break;
+    case 'mt':{const tk=tkOf(mid),el=elapsed(tk);if(+d.d>0&&tget(tk).st==='run'&&el>=DUR-20000&&el<DUR&&Date.now()-mtForce>3000){mtForce=Date.now();flash('剩不到 20 秒，規則不允許申請維修；仍要記錄請再按一次');break}editSide(mid,a=>{a.mt=Math.max(0,(a.mt||0)+ +d.d)});break}
     case 'undo':{const u=undo.pop();if(!u)break;if((S.meta[u[2]]||{}).done){undo.push(u);flash('請先取消確認');break}
       S.sides[u[0]]=JSON.parse(u[1]);save('sides/'+u[0],S.sides[u[0]]);if(u[2]!==mid)location.hash='ref-'+u[2];render();break}
   }
@@ -698,7 +986,7 @@ async function wipe(){
   S.sides={};S.meta={};S.live={};undo.length=0;
   if(!db){saveLocal();render();return}
   setSync('busy','清除中…');render();
-  try{for(const k of sides)await db.doc('sides/'+k).delete();for(const k of ms)await db.doc('matches/'+k).delete();await db.doc('event/live').delete();setSync('ok','已同步')}
+  try{for(const k of sides){await db.doc('sides/'+k).delete();delete base['sides/'+k]}for(const k of ms){await db.doc('matches/'+k).delete();delete base['matches/'+k]}await db.doc('event/live').delete();delete base['event/live'];setSync('ok','已同步')}
   catch(x){setSync('bad','清除未完成，請再試一次')}
 }
 async function doImport(){
@@ -710,15 +998,29 @@ async function doImport(){
   for(const k in j.sides)if(/^m\d\dr?-[bw]$/.test(k))S.sides[k]=j.sides[k];
   if(!db){saveLocal();render();flash('已匯入');return}
   setSync('busy','匯入中…');
-  await put('event/cfg',S.cfg);await put('event/live',S.live);
-  for(const k in S.meta)await put('matches/'+k,S.meta[k]);
-  for(const k in S.sides)await put('sides/'+k,S.sides[k]);
+  save('event/cfg',S.cfg);save('event/live',S.live);   // queued: retried automatically if the network drops
+  for(const k in S.meta)save('matches/'+k,S.meta[k]);
+  for(const k in S.sides)save('sides/'+k,S.sides[k]);
+  await new Promise(r=>setTimeout(r,600));
   setSync('ok','已同步');render();flash('已匯入');
 }
 
+function boardKey(act,d){
+  const mid=liveMid(),m=S.meta[mid]||{};
+  if(act==='tgo'){const t=tget(tkOf(mid));if(t.st==='run'&&elapsed(tkOf(mid))<DUR)tPause(mid,'計時台');else if(elapsed(tkOf(mid))<DUR)tStart(mid)}
+  else if(act==='tadj')tAdj(mid,+d.d);
+  else if(act==='treset'){if(resetArm&&Date.now()-resetArm<2500){resetArm=0;tReset(mid);flash('計時已重設')}else{resetArm=Date.now();setTimeout(render,2600)}}
+  else if(act==='reveal'){if(S.cfg.mode==='reveal'&&m.done&&!m.rv)setMeta(mid,{rv:Date.now()})}
+  render();
+}
+document.addEventListener('keydown',e=>{
+  if(route().v!=='board'||e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key,map={' ':['tgo'],ArrowLeft:['tadj',{d:-1000}],ArrowRight:['tadj',{d:1000}],r:['treset'],R:['treset'],Enter:['reveal']}[k];
+  if(!map)return;e.preventDefault();if(ro){flash('沒有寫入權限');return}boardKey(map[0],map[1]||{});
+});
+document.addEventListener('mousemove',()=>{if(route().v!=='board')return;document.body.classList.add('ctl-on');clearTimeout(ctlT);ctlT=setTimeout(()=>document.body.classList.remove('ctl-on'),2800)});
+setInterval(tick,100);
 /* ---------- boot ---------- */
-setInterval(()=>{const e=$('clock');if(!e)return;const s=Math.floor((Date.now()- +e.dataset.t0)/1000),r=180-s,f=v=>Math.floor(v/60)+':'+String(v%60).padStart(2,'0');
-  e.textContent=r>=0?'⏱ '+f(r):'終場 +'+f(-r);e.classList.toggle('over',r<0)},500);
 addEventListener('hashchange',()=>{protOpen=false;resetAsk=false;render()});
 render();
 (async()=>{
@@ -728,9 +1030,11 @@ render();
   const timer=setTimeout(()=>setSync('bad','暫時連不到資料，畫面可能不是最新'),10000);
   const fin=s=>{if(!s.metadata.fromCache){clearTimeout(timer);if(!Object.keys(pend).length)setSync(ro?'ro':'ok',ro?'唯讀：此帳號沒有寫入權限':'已同步')}};
   const fail=()=>{clearTimeout(timer);setSync('bad','連線中斷，請重新整理頁面')};
-  const sub=(col,apply)=>db.collection(col).onSnapshot(s=>{for(const ch of s.docChanges()){const p=col+'/'+ch.doc.id;if(busy(p))continue;apply(ch.doc.id,ch.type==='removed'?null:ch.doc.data())}fin(s);render()},fail);
+  const sub=(col,apply)=>db.collection(col).onSnapshot(s=>{for(const ch of s.docChanges()){const p=col+'/'+ch.doc.id;if(busy(p))continue;const v=ch.type==='removed'?null:ch.doc.data();if(v)base[p]=v;else delete base[p];apply(ch.doc.id,v)}fin(s);render()},fail);
   sub('sides',(id,v)=>{if(v)S.sides[id]=v;else delete S.sides[id]});
   sub('matches',(id,v)=>{if(v)S.meta[id]=v;else delete S.meta[id]});
+  sub('timers',(id,v)=>{const pv=T[id];if(v)T[id]=v;else delete T[id];if(pv&&pv.st==='run'&&v&&v.st==='pause'&&route().v==='board'&&soundOn)SFX.horn()});
+  try{room=await claude.use('room');if(room)room.on('tick',p=>{if(route().v==='board'||!p||typeof p.el!=='number'||typeof p.tk!=='string')return;const t=tget(p.tk);if(t.st!=='run')return;const loc=t.base+(Date.now()-t.at);const want=Math.max(-30000,Math.min(30000,p.el-loc)),dd=want-corr;if(Math.abs(dd)>1000)corr=want;else if(Math.abs(dd)>250)corr+=Math.max(-150,Math.min(150,dd))})}catch(x){room=null}
   sub('event',(id,v)=>{if(id==='cfg')S.cfg=v||{teams:{},tie:{}};if(id==='live')S.live=v||{}});
 })();
 }</script></body></html>

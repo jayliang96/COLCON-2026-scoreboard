@@ -1,4 +1,4 @@
-let sty='e',selT=null,sortK='mu',sortD=-1,bt='auto',db=null,ro=false,edC='b',protOpen=false,resetAsk=false,syncS=['busy','連線中…'];
+let prevTb,tbUntil=0,tbKind='',prevFocus,trUntil=0,trKind='',sty='e',selT=null,sortK='mu',sortD=-1,bt='auto',db=null,ro=false,edC='b',protOpen=false,resetAsk=false,syncS=['busy','連線中…'];
 const undo=[],pend={},saving={},tmr={};
 try{bt=['light','dark'].includes(localStorage.getItem('colcon-bt'))?localStorage.getItem('colcon-bt'):'auto'}catch(e){}
 try{edC=localStorage.getItem('colcon-c')==='w'?'w':'b'}catch(e){}
@@ -16,23 +16,40 @@ function flash(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 
 /* ---------- storage ---------- */
 const busy=p=>(p in pend)||saving[p];
-function saveLocal(){try{localStorage.setItem('colcon-state',JSON.stringify(S))}catch(e){}}
-function loadLocal(){try{const j=JSON.parse(localStorage.getItem('colcon-state')||'null');if(j)Object.assign(S,j)}catch(e){}}
+const base={},retryN={};   // base: last state confirmed by the store, per path; writes send only what changed since then
+function toDB(path,d){if(!path.startsWith('sides/'))return d;const o={...d};for(const k of ['st','ps','rp','f','tw'])if(Array.isArray(o[k]))o[k]=Object.fromEntries(o[k].map((v,i)=>[i,v]));return o}
+function diff(a,b){if(!isObj(a)||!isObj(b))return JSON.stringify(a)===JSON.stringify(b)?undefined:a;const o={};let n=0;for(const k in a){const d=diff(a[k],b[k]);if(d!==undefined){o[k]=d;n++}}return n?o:undefined}
+function deepMerge(b,p){if(!isObj(b)||!isObj(p))return p;const o={...b};for(const k in p)o[k]=deepMerge(b[k],p[k]);return o}
+function saveLocal(){try{localStorage.setItem('colcon-state',JSON.stringify(S));localStorage.setItem('colcon-timers',JSON.stringify(T))}catch(e){}}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem('colcon-state')||'null');if(j)Object.assign(S,j);Object.assign(T,JSON.parse(localStorage.getItem('colcon-timers')||'{}'))}catch(e){}}
 function save(path,data){
   if(!db){saveLocal();return}
   pend[path]=data;clearTimeout(tmr[path]);setSync('busy','儲存中…');
   tmr[path]=setTimeout(()=>flush(path),250);
 }
-async function put(path,data){try{await db.doc(path).set(data);return true}catch(e){
-  if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,500+Math.random()*700));try{await db.doc(path).set(data);return true}catch(e2){e=e2}}
-  if(e&&e.code==='invalid_argument'){ro=true;setSync('ro','唯讀：此帳號沒有寫入權限');render()}
-  else if(e&&e.code==='quota_exceeded')setSync('bad','資料庫已滿，請到設定清除舊資料');
-  else setSync('bad','儲存失敗，請檢查網路');
-  return false}}
+async function put(path,data){
+  const full=toDB(path,data),b0=base[path];
+  const once=async()=>{
+    if(b0){const p=diff(full,b0);if(p===undefined)return;try{await db.doc(path).update(p);base[path]=deepMerge(b0,p);return}catch(e){if(!(e&&e.code==='invalid_argument'))throw e}}
+    await db.doc(path).set(full);base[path]=full;   // first write, or the document was removed elsewhere
+  };
+  try{await once();return true}catch(e){
+    const c=e&&e.code;
+    if(c==='invalid_argument'){ro=true;setSync('ro','唯讀：此帳號沒有寫入權限');render();return false}
+    if(c==='quota_exceeded'){setSync('bad','資料庫已滿，請到設定清除舊資料');return false}
+    return 'retry';
+  }}
 async function flush(path){
   if(saving[path]||!(path in pend))return;
   saving[path]=true;const d=pend[path];delete pend[path];
   const ok=await put(path,d);saving[path]=false;
+  if(ok==='retry'){                         // network trouble: keep the edit and try again, newest data wins
+    if(!(path in pend))pend[path]=d;
+    const n=retryN[path]=(retryN[path]||0)+1,wait=Math.min(10000,1000*2**Math.min(n,4));
+    setSync('bad',`連線中斷：${Object.keys(pend).length} 筆修改暫存在這台裝置，恢復後自動送出`);
+    clearTimeout(tmr[path]);tmr[path]=setTimeout(()=>flush(path),wait);return;
+  }
+  retryN[path]=0;
   if(path in pend)return flush(path);
   if(ok&&!Object.keys(pend).length&&!Object.values(saving).some(Boolean))setSync('ok','已同步');
 }
@@ -43,7 +60,8 @@ function editSide(mid,fn){
   if(m.done){flash('這場已確認終場；要修改請先按「取消確認」');return}
   const k=sk(mid,!!m.rep&&!isPre(mid),edC),before=JSON.stringify(side(k)),a=JSON.parse(before);
   fn(a);if(JSON.stringify(a)===before)return;
-  if(m.t0){const t=Math.round((Date.now()-m.t0)/1000),Z=blank(),c0=calc(JSON.parse(before),Z),c1=calc(a,Z);
+  const tk0=tkOf(mid),tt=tget(tk0);
+  if(tt.st!=='ready'||m.t0){const t=tt.st!=='ready'?Math.round(elapsed(tk0)/1000):Math.round((Date.now()-m.t0)/1000),Z=blank(),c0=calc(JSON.parse(before),Z),c1=calc(a,Z);
     for(const [q] of CATS)if(c1[q]!==c0[q]){a.ev=(a.ev||[]).slice(-199);a.ev.push({t,k:q,d:c1[q]-c0[q]})}}
   undo.push([k,before,mid]);if(undo.length>80)undo.shift();
   S.sides[k]=a;save('sides/'+k,a);
@@ -56,33 +74,66 @@ function editSide(mid,fn){
 function nav(v){
   const L=[['board','看板'],['ref','計分'],['stats','分析'],['setup','設定']];
   return `<b class="brand"><img src="logo.png" alt="COLCON"><span class="num">2026</span></b>${L.map(([h,t])=>`<a href="#${h}" class="${v===h||(v==='match'&&h==='ref')?'on':''}">${t}</a>`).join('')}
-  ${v==='board'?`<button class="fsb" data-act="bt">${{auto:'自動',light:'淺色',dark:'深色'}[bt]}</button><button class="fsb" data-act="fs">全螢幕</button>`:''}
+  ${v==='board'?`<button class="fsb ${soundOn?'':'snd'}" data-act="snd">${soundOn?'🔊 音效開':'🔈 啟用音效'}</button><button class="fsb" data-act="bt">${{auto:'自動',light:'淺色',dark:'深色'}[bt]}</button><button class="fsb" data-act="fs">全螢幕</button>`:''}
   <span id="sync" class="sync ${syncS[0]}"><i></i><span>${esc(syncS[1])}</span></span>`;
 }
 const BRK=[['Stair','stair'],['Tower','tower'],['Ramp','ramp'],['Parking','park'],['犯規加分','foul'],['保護分','prot']];
 function liveMid(){return S.live.m&&rowOf(S.live.m)?S.live.m:(SCHED.find(r=>!(S.meta[r[0]]||{}).done)||SCHED[15])[0]}
 function vBoard(){
-  const mid=liveMid(),row=rowOf(mid),m=S.meta[mid]||{},r=result(mid);
-  const tag=m.done?'<span class="tag end">終場</span>':m.st?'<span class="tag">進行中</span>':'<span class="tag next">即將開始</span>';
-  const crown=c=>r.winner===c&&(m.done||r.b.total!==r.w.total)?`<span class="crown">${m.done?'勝':'領先'}</span>`:'';
-  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'}"><div class="sd">${c==='b'?'Black':'White'}${crown(c)}</div><div class="tn">${esc(label(mid,c))}</div><div class="big num">${fmt(r[c].total)}</div></div>`;
-  const verdict=m.done?(r.winner?`${esc(label(mid,r.winner))} 獲勝 · ${r.reason}`:r.reason):(r.replay?'目前同分':'');
-  const ko=!isPre(mid)||SCHED.slice(0,12).every(x=>(S.meta[x[0]]||{}).done);
+  const mid=liveMid(),row=rowOf(mid),m=S.meta[mid]||{},reveal=S.cfg.mode==='reveal';
+  VIS=false;const r=result(mid);VIS=true;
+  const show=!reveal||(m.done&&m.rv);                       // may the audience see the numbers?
+  const vis=m.done&&show?'done':show?'live':'hid';
+  const prev=seenVis[mid];seenVis[mid]=vis;
+  if(prev&&prev!=='done'&&vis==='done'&&!animUntil){animKind=prev==='hid'?'full':'short';animMid=mid;animUntil=Date.now()+(animKind==='full'?7600:2600);setTimeout(()=>playReveal(animKind),30)}
+  const anim=animUntil&&animMid===mid?animKind:null;
+  HOLD=anim==='full'?mid:null;
+  const tag=m.done&&show?'<span class="tag end">終場</span>':m.st?'<span class="tag">進行中</span>':'<span class="tag next">即將開始</span>';
+  const win=m.done&&show?r.winner:null;
+  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'} ${win?(win===c?'win':'lose'):''}"><div class="sd">${c==='b'?'Black':'White'}${win===c?'<span class="wtag">WINNER</span>':''}</div><div class="tn"><span class="tnt">${esc(label(mid,c))}</span></div><div class="big num ${show?'':'hidn'}" data-n="${show?bigN(r[c].total):1}" data-to="${r[c].total}">${show?fmtD(r[c].total):'–'}</div></div>`;
+  const verdict=m.done&&show?(r.winner?`${esc(label(mid,r.winner))} 獲勝 · ${r.reason}`:r.reason):(show&&r.replay?'目前同分':'');
+  const ko=!isPre(mid)||SCHED.slice(0,12).every(x=>result(x[0]).done);
   const next=SCHED.filter(x=>x[0]!==mid&&!(S.meta[x[0]]||{}).done&&NO(x[0])>NO(mid)).slice(0,3);
   const mx=Math.max(1,...BRK.flatMap(([,k])=>[r.b[k],r.w[k]]));
-  const diff=r.b.total-r.w.total;
-  const lead=diff?(m.done?`差距 <b class="num">${fmt(Math.abs(diff))}</b> 分`:`<b>${diff>0?'Black':'White'}</b> 領先 <b class="num">${fmt(Math.abs(diff))}</b> 分`):(m.done?'同分':'目前同分');
-  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''}" data-s="${sty}">
+  const diff=show?r.b.total-r.w.total:0;
+  const lead=anim==='full'?'最終比分':diff?(m.done?`差距 <b class="num">${fmt(Math.abs(diff))}</b> 分`:`<b>${diff>0?'Black':'White'}</b> 領先 <b class="num">${fmt(Math.abs(diff))}</b> 分`):(m.done?'同分':'目前同分');
+  const tv=tView(mid),started=tget(tkOf(mid)).st!=='ready';
+  const focus=started&&!(m.done&&show&&!anim);
+  if(prevFocus!==undefined&&prevFocus!==focus&&!trUntil&&performance.now()>2500&&!matchMedia('(prefers-reduced-motion: reduce)').matches){trKind=focus?'hide':'show';trUntil=Date.now()+950}
+  prevFocus=focus;
+  const tr=trUntil&&Date.now()<trUntil?'tr-'+trKind:'';
+  const leadCls=diff>0?'lb':diff<0?'lw':'';
+  const tt0=tget(tkOf(mid)),tbig=tt0.st!=='ready'&&elapsed(tkOf(mid))<DUR&&!m.done;
+  if(prevTb!==undefined&&prevTb!==tbig&&!tbUntil&&performance.now()>2500&&!matchMedia('(prefers-reduced-motion: reduce)').matches){tbKind=tbig?'grow':'shrink';tbUntil=Date.now()+950}
+  prevTb=tbig;
+  const tb=tbUntil&&Date.now()<tbUntil?'tb-'+tbKind:(tbig?'tbig':'');
+  const pw=tt0.st==='ready'?0:Math.min(1,Math.max(0,elapsed(tkOf(mid))/DUR))*100;
+  const midHtml=show?`<div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb" data-to="${r.b[k]}">${fmtD(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw" data-to="${r.w[k]}">${fmtD(r.w[k])}</b></div>`).join('')}`
+    :`<div class="hidmsg"><b>${m.done?'分數已確認':'計分中'}</b><span>${m.done?'即將揭曉結果':'比分將於終場揭曉'}</span></div>`;
+  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''} ${focus&&tr!=='tr-hide'?'focus':''} ${tr} ${tb} ${tbig&&!show&&tb!=='tb-shrink'?'nmc':''}" data-s="${sty}">
    <section class="hero">
-    <div class="lhead">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span><span class="verdict">${verdict}</span></div>
-    <div class="duel ${diff>0?'lb':diff<0?'lw':''}">${pan('b')}
-     <div class="mid"><div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb">${fmt(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw">${fmt(r.w[k])}</b></div>`).join('')}</div>
+    <div class="lhead"><div class="lh-l">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span></div>
+     <div class="clockbox ${tv.cls}" id="cbox"><span id="btimer" class="btimer ${tv.cls}">${digits(tv.txt)}</span><div class="tprog"><i id="tprog" style="width:${pw}%"></i></div><small id="bsub">${tv.sub}</small></div>
+     <div class="lh-r"><span class="verdict">${verdict}</span></div></div>
+    <div class="duel ${anim==='full'?'':leadCls} ${show?'':'hide'}" data-lead="${leadCls}">${pan('b')}
+     <div class="mid">${midHtml}</div>
      ${pan('w')}</div>
    </section>
    <div class="lower">
     ${ko?`<section class="card wide"><h2 data-k="Knockout">淘汰賽</h2><div class="brkt">${['m13','m14','m15','m16'].map(bm).join('')}</div></section>`:stdT('A')+stdT('B')}
     <section class="upn"><h2 class="uph" data-k="Up Next">接下來</h2>${next.length?`<ol>${next.map(x=>`<li><span class="num nt">#${NO(x[0])}</span><div><small>${STAGE[x[2]]} · ${x[1]}</small><div class="vs2"><span>${esc(label(x[0],'b'))}</span><i>vs</i><span>${esc(label(x[0],'w'))}</span></div></div></li>`).join('')}</ol>`:'<p class="mut">沒有後續場次</p>'}</section>
-   </div></div>`;
+   </div>
+   ${ctlBar(mid)}</div>`;
+}
+function ctlBar(mid){
+  const t=tget(tkOf(mid)),m=S.meta[mid]||{},reveal=S.cfg.mode==='reveal',el=elapsed(tkOf(mid));
+  const run=t.st==='run'&&el<DUR;
+  return `<div class="ctl" id="ctl"><span class="ctl-t">計時台 · 第 ${NO(mid)} 場</span>
+   <button data-act="tgo" class="${run?'':'pri'}">${run?'❚❚ 暫停':t.st==='pause'?'▶ 繼續':'▶ 開始'}<kbd>Space</kbd></button>
+   <button data-act="tadj" data-d="-1000">−1 秒<kbd>←</kbd></button><button data-act="tadj" data-d="1000">+1 秒<kbd>→</kbd></button>
+   <button data-act="treset" class="${resetArm&&Date.now()-resetArm<2500?'warn':''}">${resetArm&&Date.now()-resetArm<2500?'再按一次重設':'重設'}<kbd>R</kbd></button>
+   <button data-act="reveal" ${reveal&&m.done&&!m.rv?'class="pri"':'disabled'}>揭曉<kbd>Enter</kbd></button>
+   <span class="ctl-m">比分：<button data-act="mode" data-k="live" class="${reveal?'':'on'}">即時</button><button data-act="mode" data-k="reveal" class="${reveal?'on':''}">終場揭曉</button></span></div>`;
 }
 function bm(mid){
   const row=rowOf(mid),r=result(mid),m=S.meta[mid]||{};
@@ -118,7 +169,8 @@ function vMatch(mid){
   const OUT=[['n','正常'],['b','Black 判負'],['w','White 判負'],['x','雙方判負']];
   const vtxt=r.winner?`${esc(label(mid,r.winner))} ${m.done?'獲勝':'領先'} · ${r.reason}`:r.reason||'同分';
   return `<div class="wrap match ${m.done?'locked':''}">
-  <div class="mh"><div class="mtop"><a href="#ref" class="back">← 場次</a><span>第 ${NO(mid)} 場 · ${STAGE[row[2]]}${rep?' · 重賽':''} · ${row[1]}</span>${m.t0?`<span id="clock" class="clock num" data-t0="${+m.t0}"></span>`:m.done?'':'<button class="startb" data-act="t0">▶ 開始計時</button>'}</div>
+  <div class="mh"><div class="mtop"><a href="#ref" class="back">← 場次</a><span>第 ${NO(mid)} 場 · ${STAGE[row[2]]}${rep?' · 重賽':''} · ${row[1]}</span></div>
+   <div class="tbar"><span id="clock" class="clock num"></span><button id="pzb" class="startb" data-act="tpause" disabled>❚❚ 暫停</button></div>
    <div class="seg">${segB('b')}${segB('w')}</div><p class="hint">正在記錄：<b>${edC==='b'?'Black':'White'} 方</b>的場上狀態</p></div>
   ${m.done?'<div class="note">這場已確認終場，內容已鎖定。要修改請到最下方按「取消確認」。</div>':''}
   ${ro?'<div class="note bad">這個帳號沒有寫入權限，請請擁有者把你分享為 Contributor。</div>':''}
@@ -137,9 +189,9 @@ function vMatch(mid){
    ${!pre&&r.replay&&!m.rep?'<button class="tg warn" data-act="rep" data-v="1">同分 → 開始重賽（重賽從 0 分計，原場紀錄保留）</button>':''}
    ${rep&&!m.done?'<button class="tg ghost" data-act="rep" data-v="0">取消重賽，回到原場比分</button>':''}
    ${rep&&r.o==='n'&&(r.reason==='抽籤'||r.reason.includes('待抽籤'))?`<div class="outs two"><button class="${m.lot==='b'?'on':''}" data-act="lot" data-c="b">Black 抽中</button><button class="${m.lot==='w'?'on':''}" data-act="lot" data-c="w">White 抽中</button></div>`:''}
-   ${m.t0&&!m.done?'<button class="tg ghost" data-act="t0">重新開始計時（按錯時使用）</button>':''}
    ${S.live.m!==mid?'<button class="tg ghost" data-act="live">在看板上投影這場</button>':'<p class="hint">✓ 看板正在投影這場</p>'}
    <button class="tg ${m.done?'ghost':'go'}" data-act="done">${m.done?'取消確認（重新開放修改）':'確認終場（雙方代表無異議）'}</button></section>
+  ${(()=>{const i=SCHED.findIndex(x=>x[0]===mid),pv=SCHED[i-1],nx=SCHED[i+1];return `<nav class="pn">${pv?`<a href="#ref-${pv[0]}" class="pnb"><small>上一場</small><b>← 第 ${NO(pv[0])} 場</b></a>`:'<span></span>'}${nx?`<a href="#ref-${nx[0]}" class="pnb nx"><small>下一場</small><b>第 ${NO(nx[0])} 場 →</b></a>`:'<span></span>'}</nav>`})()}
   ${undo.length&&!m.done?'<button class="undo" data-act="undo">↶ 復原</button>':''}</div>`;
 }
 function vSetup(){
@@ -147,6 +199,7 @@ function vSetup(){
     return t.length?`<h4>${g} 組同積分同平均（抽籤後排順序）</h4>${s.rows.map((x,i)=>x.tied?`<div class="tie"><span class="num">${i+1}</span><span>${esc(tdisp(x.id))}</span><button data-act="tie" data-g="${g}" data-id="${x.id}" data-d="-1" aria-label="上移">↑</button><button data-act="tie" data-g="${g}" data-id="${x.id}" data-d="1" aria-label="下移">↓</button></div>`:'').join('')}`:''}).join('');
   return `<div class="wrap"><h1>設定</h1>
   <section class="sec"><h3>隊名</h3><div class="teams">${TEAMS.map(t=>`<label class="fi"><span class="num">${t}</span><input data-team="${t}" maxlength="40" value="${esc((S.cfg.teams||{})[t]||'')}" placeholder="輸入隊名"></label>`).join('')}</div><p class="hint">離開輸入框就會儲存。</p></section>
+  <section class="sec"><h3>看板比分顯示</h3><div class="outs two"><button class="${S.cfg.mode==='reveal'?'':'on'}" data-act="mode" data-k="live">即時顯示</button><button class="${S.cfg.mode==='reveal'?'on':''}" data-act="mode" data-k="reveal">終場揭曉</button></div><p class="hint">終場揭曉：比賽中看板不顯示比分，裁判確認終場後由計時台按 Enter 播放揭曉動畫。裁判手機一律顯示比分。</p></section>
   <section class="sec"><h3>抽籤順位</h3>${ties||'<p class="hint">目前沒有需要抽籤的同分隊伍。</p>'}</section>
   <section class="sec"><h3>備份</h3><p class="hint">複製這段文字存起來；需要時貼回下方匯入。</p><textarea id="exp" readonly rows="3">${esc(JSON.stringify({cfg:S.cfg,live:S.live,meta:S.meta,sides:S.sides}))}</textarea><button class="tg ghost" data-act="copy">複製備份</button>
    <textarea id="imp" rows="3" placeholder="貼上備份文字"></textarea><button class="tg ghost" data-act="imp">匯入並覆蓋目前資料</button></section>
@@ -206,7 +259,12 @@ function render(){
   if(R.v==='setup'&&document.activeElement&&document.activeElement.matches('#app input,#app textarea'))return;
   $('nav').innerHTML=nav(R.v);
   document.body.dataset.v=R.v;
-  app.innerHTML=R.v==='board'?vBoard():R.v==='setup'?vSetup():R.v==='stats'?vStats():R.v==='match'?vMatch(R.mid):vRef();
+  if(R.v==='board'&&((animUntil&&Date.now()<animUntil)||(trUntil&&Date.now()<trUntil)||(tbUntil&&Date.now()<tbUntil))){$('nav').innerHTML=nav(R.v);return}
+  const flip=R.v==='board'?[...document.querySelectorAll('.board .pan .tnt')].map(e=>e.getBoundingClientRect()):null,tb0=tbUntil;
+  VIS=R.v==='board';
+  try{app.innerHTML=R.v==='board'?vBoard():R.v==='setup'?vSetup():R.v==='stats'?vStats():R.v==='match'?vMatch(R.mid):vRef()}finally{VIS=false;HOLD=null}
+  if(flip&&flip.length&&tbUntil&&!tb0)document.querySelectorAll('.board .pan .tnt').forEach((e,i)=>{const a=flip[i],b=e.getBoundingClientRect();if(!a||!b.width||(Math.abs(a.left-b.left)<2&&Math.abs(a.top-b.top)<2))return;
+    e.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width})`,transformOrigin:'top left'},{transform:'none',transformOrigin:'top left'}],{duration:900,easing:'cubic-bezier(.65,0,.35,1)'})});
 }
 
 /* ---------- events ---------- */
@@ -217,6 +275,9 @@ document.addEventListener('click',async e=>{
   if(act==='bt'){bt={auto:'light',light:'dark',dark:'auto'}[bt];try{localStorage.setItem('colcon-bt',bt)}catch(x){}render();return}
   if(act==='sel'){selT=d.t;render();if(e.target.closest('.ovl,.at'))document.querySelector('.det')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
   if(act==='sort'){if(sortK===d.k)sortD=-sortD;else{sortK=d.k;sortD=-1}render();return}
+  if(act==='snd'){actx();soundOn=!soundOn;if(soundOn)SFX.beep();render();return}
+  if(act==='mode'){S.cfg=JSON.parse(JSON.stringify(S.cfg));S.cfg.mode=d.k;save('event/cfg',S.cfg);render();return}
+  if(R.v==='board'&&['tgo','tadj','treset','reveal'].includes(act)){boardKey(act,d);return}
   if(act==='prot'){protOpen=!protOpen;render();return}
   if(act==='fs'){try{await document.documentElement.requestFullscreen()}catch(x){flash('此視窗不支援全螢幕，請按 F11')}return}
   if(act==='copy'){const t=$('exp');try{await navigator.clipboard.writeText(t.value);flash('已複製')}catch(x){t.select();flash('請手動複製選取的文字')}return}
@@ -241,10 +302,10 @@ document.addEventListener('click',async e=>{
     case 'out':if(m.done){flash('請先取消確認');break}setMeta(mid,{o:d.o,st:1});break;
     case 'rep':if(m.done){flash('請先取消確認');break}setMeta(mid,{rep:d.v==='1'});break;
     case 'lot':if(m.done){flash('請先取消確認');break}setMeta(mid,{lot:d.c});break;
-    case 'done':setMeta(mid,{done:!m.done,st:1});flash(m.done?'已重新開放修改':'已確認終場');break;
+    case 'done':setMeta(mid,m.done?{done:false,rv:0}:{done:true,st:1});flash(m.done?'已重新開放修改':'已確認終場');break;
     case 'live':setLive(mid);break;
-    case 't0':if(m.done){flash('請先取消確認');break}setMeta(mid,{t0:Date.now(),st:1});if(S.live.m!==mid)setLive(mid);flash('開始計時：之後的每次輸入都會記下時間');break;
-    case 'mt':editSide(mid,a=>{a.mt=Math.max(0,(a.mt||0)+ +d.d)});break;
+    case 'tpause':tPause(mid,'主裁判');flash('已暫停：由計時台按空白鍵繼續');render();break;
+    case 'mt':{const tk=tkOf(mid),el=elapsed(tk);if(+d.d>0&&tget(tk).st==='run'&&el>=DUR-20000&&el<DUR&&Date.now()-mtForce>3000){mtForce=Date.now();flash('剩不到 20 秒，規則不允許申請維修；仍要記錄請再按一次');break}editSide(mid,a=>{a.mt=Math.max(0,(a.mt||0)+ +d.d)});break}
     case 'undo':{const u=undo.pop();if(!u)break;if((S.meta[u[2]]||{}).done){undo.push(u);flash('請先取消確認');break}
       S.sides[u[0]]=JSON.parse(u[1]);save('sides/'+u[0],S.sides[u[0]]);if(u[2]!==mid)location.hash='ref-'+u[2];render();break}
   }
@@ -258,7 +319,7 @@ async function wipe(){
   S.sides={};S.meta={};S.live={};undo.length=0;
   if(!db){saveLocal();render();return}
   setSync('busy','清除中…');render();
-  try{for(const k of sides)await db.doc('sides/'+k).delete();for(const k of ms)await db.doc('matches/'+k).delete();await db.doc('event/live').delete();setSync('ok','已同步')}
+  try{for(const k of sides){await db.doc('sides/'+k).delete();delete base['sides/'+k]}for(const k of ms){await db.doc('matches/'+k).delete();delete base['matches/'+k]}await db.doc('event/live').delete();delete base['event/live'];setSync('ok','已同步')}
   catch(x){setSync('bad','清除未完成，請再試一次')}
 }
 async function doImport(){
@@ -270,15 +331,29 @@ async function doImport(){
   for(const k in j.sides)if(/^m\d\dr?-[bw]$/.test(k))S.sides[k]=j.sides[k];
   if(!db){saveLocal();render();flash('已匯入');return}
   setSync('busy','匯入中…');
-  await put('event/cfg',S.cfg);await put('event/live',S.live);
-  for(const k in S.meta)await put('matches/'+k,S.meta[k]);
-  for(const k in S.sides)await put('sides/'+k,S.sides[k]);
+  save('event/cfg',S.cfg);save('event/live',S.live);   // queued: retried automatically if the network drops
+  for(const k in S.meta)save('matches/'+k,S.meta[k]);
+  for(const k in S.sides)save('sides/'+k,S.sides[k]);
+  await new Promise(r=>setTimeout(r,600));
   setSync('ok','已同步');render();flash('已匯入');
 }
 
+function boardKey(act,d){
+  const mid=liveMid(),m=S.meta[mid]||{};
+  if(act==='tgo'){const t=tget(tkOf(mid));if(t.st==='run'&&elapsed(tkOf(mid))<DUR)tPause(mid,'計時台');else if(elapsed(tkOf(mid))<DUR)tStart(mid)}
+  else if(act==='tadj')tAdj(mid,+d.d);
+  else if(act==='treset'){if(resetArm&&Date.now()-resetArm<2500){resetArm=0;tReset(mid);flash('計時已重設')}else{resetArm=Date.now();setTimeout(render,2600)}}
+  else if(act==='reveal'){if(S.cfg.mode==='reveal'&&m.done&&!m.rv)setMeta(mid,{rv:Date.now()})}
+  render();
+}
+document.addEventListener('keydown',e=>{
+  if(route().v!=='board'||e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key,map={' ':['tgo'],ArrowLeft:['tadj',{d:-1000}],ArrowRight:['tadj',{d:1000}],r:['treset'],R:['treset'],Enter:['reveal']}[k];
+  if(!map)return;e.preventDefault();if(ro){flash('沒有寫入權限');return}boardKey(map[0],map[1]||{});
+});
+document.addEventListener('mousemove',()=>{if(route().v!=='board')return;document.body.classList.add('ctl-on');clearTimeout(ctlT);ctlT=setTimeout(()=>document.body.classList.remove('ctl-on'),2800)});
+setInterval(tick,100);
 /* ---------- boot ---------- */
-setInterval(()=>{const e=$('clock');if(!e)return;const s=Math.floor((Date.now()- +e.dataset.t0)/1000),r=180-s,f=v=>Math.floor(v/60)+':'+String(v%60).padStart(2,'0');
-  e.textContent=r>=0?'⏱ '+f(r):'終場 +'+f(-r);e.classList.toggle('over',r<0)},500);
 addEventListener('hashchange',()=>{protOpen=false;resetAsk=false;render()});
 render();
 (async()=>{
@@ -288,8 +363,10 @@ render();
   const timer=setTimeout(()=>setSync('bad','暫時連不到資料，畫面可能不是最新'),10000);
   const fin=s=>{if(!s.metadata.fromCache){clearTimeout(timer);if(!Object.keys(pend).length)setSync(ro?'ro':'ok',ro?'唯讀：此帳號沒有寫入權限':'已同步')}};
   const fail=()=>{clearTimeout(timer);setSync('bad','連線中斷，請重新整理頁面')};
-  const sub=(col,apply)=>db.collection(col).onSnapshot(s=>{for(const ch of s.docChanges()){const p=col+'/'+ch.doc.id;if(busy(p))continue;apply(ch.doc.id,ch.type==='removed'?null:ch.doc.data())}fin(s);render()},fail);
+  const sub=(col,apply)=>db.collection(col).onSnapshot(s=>{for(const ch of s.docChanges()){const p=col+'/'+ch.doc.id;if(busy(p))continue;const v=ch.type==='removed'?null:ch.doc.data();if(v)base[p]=v;else delete base[p];apply(ch.doc.id,v)}fin(s);render()},fail);
   sub('sides',(id,v)=>{if(v)S.sides[id]=v;else delete S.sides[id]});
   sub('matches',(id,v)=>{if(v)S.meta[id]=v;else delete S.meta[id]});
+  sub('timers',(id,v)=>{const pv=T[id];if(v)T[id]=v;else delete T[id];if(pv&&pv.st==='run'&&v&&v.st==='pause'&&route().v==='board'&&soundOn)SFX.horn()});
+  try{room=await claude.use('room');if(room)room.on('tick',p=>{if(route().v==='board'||!p||typeof p.el!=='number'||typeof p.tk!=='string')return;const t=tget(p.tk);if(t.st!=='run')return;const loc=t.base+(Date.now()-t.at);const want=Math.max(-30000,Math.min(30000,p.el-loc)),dd=want-corr;if(Math.abs(dd)>1000)corr=want;else if(Math.abs(dd)>250)corr+=Math.max(-150,Math.min(150,dd))})}catch(x){room=null}
   sub('event',(id,v)=>{if(id==='cfg')S.cfg=v||{teams:{},tie:{}};if(id==='live')S.live=v||{}});
 })();
