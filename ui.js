@@ -60,7 +60,7 @@ function nav(v){
   ${v==='board'?`<span class="stsw">${[['a','A 精修'],['b','B 轉播'],['c','C 藍圖'],['d','D 木紋']].map(([k,l])=>`<button class="${sty===k?'on':''}" data-act="sty" data-k="${k}">${l}</button>`).join('')}</span><button class="fsb" data-act="bt">${{auto:'自動',light:'淺色',dark:'深色'}[bt]}</button><button class="fsb" data-act="fs">全螢幕</button>`:''}
   <span id="sync" class="sync ${syncS[0]}"><i></i><span>${esc(syncS[1])}</span></span>`;
 }
-const BRK=[['Stair','stair'],['Tower（前 3 座）','tower'],['Ramp','ramp'],['Parking','park'],['對手犯規加分','foul'],['保護分','prot']];
+const BRK=[['Stair','stair'],['Tower','tower'],['Ramp','ramp'],['Parking','park'],['犯規加分','foul'],['保護分','prot']];
 function liveMid(){return S.live.m&&rowOf(S.live.m)?S.live.m:(SCHED.find(r=>!(S.meta[r[0]]||{}).done)||SCHED[15])[0]}
 function vBoard(){
   const mid=liveMid(),row=rowOf(mid),m=S.meta[mid]||{},r=result(mid);
@@ -75,11 +75,10 @@ function vBoard(){
   const lead=diff?`<b>${diff>0?'Black':'White'}</b> 領先 <b class="num">${fmt(Math.abs(diff))}</b> 分`:'目前同分';
   return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''}" data-s="${sty}">
    <section class="hero">
-    <div class="lhead">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span></div>
+    <div class="lhead">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span><span class="verdict">${verdict}</span></div>
     <div class="duel ${diff>0?'lb':diff<0?'lw':''}">${pan('b')}
      <div class="mid"><div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb">${fmt(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw">${fmt(r.w[k])}</b></div>`).join('')}</div>
      ${pan('w')}</div>
-    <div class="verdict">${verdict}</div>
    </section>
    <div class="lower">
     ${ko?`<section class="card wide"><h2>淘汰賽</h2><div class="brkt">${['m13','m14','m15','m16'].map(bm).join('')}</div></section>`:stdT('A')+stdT('B')}
@@ -93,7 +92,7 @@ function bm(mid){
 }
 function stdT(g){
   const s=standings(g);
-  return `<section class="card"><h2>${g} 組積分${s.complete?' · 已完賽':''}</h2><table class="std"><thead><tr><th class="t">#</th><th class="t">隊伍</th><th>勝和負</th><th>積分</th><th>平均分</th></tr></thead><tbody>${s.rows.map((x,i)=>`<tr class="${i<2?'q':''}"><td class="t"><span class="rk num">${i+1}</span></td><td class="t">${esc(tdisp(x.id))}</td><td class="num">${x.W}-${x.D}-${x.L}</td><td class="num pts">${x.p}</td><td class="num">${x.vn?(x.avg/2).toFixed(2):'—'}</td></tr>`).join('')}</tbody></table></section>`;
+  return `<section class="card"><h2>${g} 組積分${s.complete?' · 已完賽':''}</h2><table class="std"><thead><tr><th class="t">#</th><th class="t">隊伍</th><th>勝和負</th><th>積分</th><th>平均分</th></tr></thead><tbody>${s.rows.map((x,i)=>`<tr class="${i<2?'q':''}"><td class="t"><span class="rk num">${i+1}</span></td><td class="t"><span class="tnm" title="${esc(tdisp(x.id))}">${esc(tdisp(x.id))}</span></td><td class="num">${x.W}-${x.D}-${x.L}</td><td class="num pts">${x.p}</td><td class="num">${x.vn?(x.avg/2).toFixed(2):'—'}</td></tr>`).join('')}</tbody></table></section>`;
 }
 function vRef(){
   const item=row=>{const id=row[0],m=S.meta[id]||{},r=result(id),st=m.done?'done':m.st?'live':'';

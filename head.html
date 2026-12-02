@@ -60,7 +60,7 @@ nav.top a.on{background:var(--wood);color:#170e04;font-weight:700}
 .bb i,.bw i{display:block;height:100%;border-radius:99px;transition:width .4s}
 .bb i{background:#000;box-shadow:inset 0 0 0 1px light-dark(transparent,#666)}.bw i{background:#fff;box-shadow:inset 0 0 0 1px light-dark(#9a9a94,transparent)}
 @media(prefers-reduced-motion:reduce){.bb i,.bw i{transition:none}}
-.verdict{margin-top:12px;font-size:clamp(18px,1.6vw,26px);font-weight:700;color:var(--acc)}.verdict:empty{display:none}
+.verdict{margin-left:auto;font-size:1em;font-weight:700;color:var(--acc)}.verdict:empty{display:none}
 .lower{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,32px);align-items:stretch}
 .lower .wide{grid-column:span 2}
 .card{background:var(--bc);border-radius:16px;padding:clamp(14px,1.6vw,24px);box-shadow:0 0 0 1px var(--bl)}
@@ -165,6 +165,45 @@ nav.top a.on{background:var(--wood);color:#170e04;font-weight:700}
 .board[data-s=d] .upn li::before{border-radius:4px;width:14px;height:14px;left:-28px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
 .board[data-s=d] .tag{border-radius:10px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
 
+/* board fits exactly one screen on desktop / projector */
+nav.top{min-height:60px}
+.stsw button span{margin-left:3px}
+@media(max-width:1280px){.sync span{display:none}.stsw button span{display:none}nav.top a,.fsb{padding:8px 10px}}
+@media(max-width:1100px){nav.top b.brand img{height:28px}.brand{font-size:22px}}
+@media(min-width:961px){
+ body[data-v=board]{overflow:hidden}
+ body[data-v=board] nav.top{flex-wrap:nowrap;height:60px}
+ .board{height:calc(100vh - 60px);min-height:0;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:clamp(12px,2.2vh,36px) clamp(16px,2.2vw,40px);gap:clamp(10px,2vh,28px)}
+ .hero{min-height:0;display:flex;flex-direction:column}
+ .lhead{margin-bottom:clamp(6px,1.2vh,16px);font-size:clamp(15px,min(1.4vw,2.4vh),24px)}
+ .duel{flex:1;min-height:0}
+ .pan{padding:clamp(14px,min(2.4vw,3.6vh),40px)}
+ .tn{font-size:clamp(18px,min(2.3vw,4vh),38px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .big{font-size:clamp(64px,min(11vw,19vh),210px)}
+ .board[data-s=b] .big{font-size:clamp(70px,min(12.5vw,21vh),230px)}
+ .board[data-s=c] .big{font-size:clamp(64px,min(10vw,18vh),190px)}
+ .mid{gap:clamp(2px,.8vh,12px);padding:clamp(10px,1.8vh,26px) clamp(12px,1.4vw,26px)}
+ .br2{grid-template-columns:2.6em minmax(0,1fr) 5.2em minmax(0,1fr) 2.6em;grid-template-areas:"n1 b1 l b2 n2"}
+ .br2 .lb{font-size:clamp(12px,1.6vh,14px)}.br2 .nb,.br2 .nw{font-size:clamp(15px,min(1.5vw,2.6vh),24px)}
+ .bb,.bw{height:clamp(6px,1vh,10px)}
+ .lower{min-height:0}
+ .lower>*{min-height:0;overflow:hidden}
+ .lower{max-height:44vh}
+ .card{padding:clamp(10px,1.8vh,24px) clamp(12px,1.4vw,24px)}
+ .card h2{margin-bottom:clamp(4px,.8vh,10px)}
+ .std{table-layout:fixed;font-size:clamp(13px,min(1.15vw,2vh),19px)}
+ .std th:nth-child(1){width:2.4em}.std th:nth-child(3){width:4.4em}.std th:nth-child(4){width:3em}.std th:nth-child(5){width:4.4em}
+ .std td{padding:clamp(2px,.75vh,7px) 6px}.std th{padding:clamp(2px,.5vh,4px) 6px}
+ .std td.t{white-space:nowrap;overflow:hidden}.tnm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .rk{width:1.6em;height:1.6em}
+ .upn{padding:clamp(10px,1.8vh,24px) clamp(12px,1.4vw,24px)}.uph{margin-bottom:clamp(6px,1.2vh,14px)}
+ .upn ol{gap:clamp(6px,1.4vh,14px)}.upn li{font-size:clamp(13px,min(1.05vw,1.9vh),17px)}
+ .vs2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+ .brkt{gap:clamp(6px,1.2vh,12px)}.bm{padding:clamp(6px,1.2vh,12px) 14px}.bm .r{padding:clamp(1px,.4vh,4px) 0;font-size:clamp(13px,min(1.1vw,2vh),19px)}.bm .r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(min-width:961px) and (max-width:1200px) and (min-height:700px){.br2{grid-template-columns:2.6em minmax(0,1fr) minmax(0,1fr) 2.6em;grid-template-areas:". l l ." "n1 b1 b2 n2"}}
+html:fullscreen nav.top{display:none}
+html:fullscreen .board{height:100vh}
 /* stats */
 .wrap.wide{max-width:1240px}
 .sth{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.sth h1{margin-right:auto}
