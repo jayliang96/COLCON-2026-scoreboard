@@ -76,7 +76,7 @@ function vBoard(){
   return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''}" data-s="${sty}">
    <section class="hero">
     <div class="lhead">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span></div>
-    <div class="duel">${pan('b')}
+    <div class="duel ${diff>0?'lb':diff<0?'lw':''}">${pan('b')}
      <div class="mid"><div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb">${fmt(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw">${fmt(r.w[k])}</b></div>`).join('')}</div>
      ${pan('w')}</div>
     <div class="verdict">${verdict}</div>
