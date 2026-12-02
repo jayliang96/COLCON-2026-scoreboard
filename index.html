@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>COLCON 2026 積分</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Oswald:wght@500;600;700&family=Michroma&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Oswald:wght@500;600;700&family=Michroma&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 比賽現場的計分台，清楚、硬朗、零歧義
    IDEA: 黑白兩隊的對戰記分板，加上木製 Dice
@@ -192,7 +192,8 @@ nav.top{min-height:60px}
 .lhead{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
 .lh-l{display:flex;gap:14px;align-items:center;flex-wrap:wrap;min-width:0}.lh-r{text-align:right;min-width:0}
 .clockbox{display:flex;flex-direction:column;align-items:center;line-height:1}
-.btimer{font-family:"Barlow Condensed","Oswald",sans-serif;font-style:italic;font-weight:800;font-size:clamp(40px,min(4.6vw,7.4vh),84px);letter-spacing:.01em;color:var(--bi)}
+.btimer{font-family:"Anton","Oswald",sans-serif;font-weight:400;font-size:clamp(40px,min(4.6vw,7.4vh),84px);line-height:1;color:var(--bi);display:inline-flex;align-items:baseline;white-space:nowrap}
+.btimer i{font-style:normal;display:inline-block;width:.56em;text-align:center}.btimer b{font-weight:inherit;display:inline-block;width:.3em;text-align:center;transform:translateY(-.06em)}
 .btimer.ready{color:var(--bm)}.btimer.lead{color:var(--acc)}.btimer.warn{color:#d99a00}.btimer.crit{color:#e5372a}.btimer.end{color:var(--bm)}
 .btimer.pause{color:#e5372a;animation:blink 1s steps(2,start) infinite}
 #bsub{font-size:clamp(12px,min(1vw,1.7vh),15px);color:var(--bm);margin-top:2px;min-height:1.2em;white-space:nowrap}
@@ -245,21 +246,22 @@ body.ctl-on .ctl{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
  .board .big,.board[data-s=e] .big{font-size:clamp(64px,min(46cqh,62cqw),400px)}
  .board.tr-hide{animation:rowsHide .9s cubic-bezier(.65,0,.35,1) both}
  .board.tr-show{animation:rowsShow .9s cubic-bezier(.65,0,.35,1) both}
- .board.focus .btimer{font-size:clamp(64px,min(7vw,12.5vh),150px)}
- .board.tr-hide .btimer{animation:tGrow .9s cubic-bezier(.65,0,.35,1) both}
- .board.tr-show .btimer{animation:tGrow .9s cubic-bezier(.65,0,.35,1) reverse both}
- .board.focus .tprog,.board.tr-hide .tprog{display:block}
+ .board.tbig .btimer{font-size:clamp(90px,min(12vw,21vh),260px)}
+ .board.tb-grow .btimer{animation:tGrow .9s cubic-bezier(.65,0,.35,1) both}
+ .board.tb-shrink .btimer{animation:tGrow .9s cubic-bezier(.65,0,.35,1) reverse both}
+ .board.tbig .tprog,.board.tb-grow .tprog,.board.tb-shrink .tprog{display:block}
+ .board.tbig .tprog{width:min(46vw,760px);height:8px}
 }
 @keyframes rowsHide{from{grid-template-rows:minmax(0,1.9fr) minmax(0,1fr);row-gap:clamp(10px,2vh,28px)}to{grid-template-rows:minmax(0,1.9fr) minmax(0,0fr);row-gap:0}}
 @keyframes rowsShow{from{grid-template-rows:minmax(0,1.9fr) minmax(0,0fr);row-gap:0}to{grid-template-rows:minmax(0,1.9fr) minmax(0,1fr);row-gap:clamp(10px,2vh,28px)}}
-@keyframes tGrow{from{font-size:clamp(40px,min(4.6vw,7.4vh),84px)}to{font-size:clamp(64px,min(7vw,12.5vh),150px)}}
+@keyframes tGrow{from{font-size:clamp(40px,min(4.6vw,7.4vh),84px)}to{font-size:clamp(90px,min(12vw,21vh),260px)}}
 @keyframes lowerOut{to{opacity:0;transform:translateY(48px)}}
 @keyframes lowerIn{from{opacity:0;transform:translateY(48px)}}
 .board.tr-hide .lower{animation:lowerOut .5s cubic-bezier(.4,0,1,1) both}
 .board.tr-show .lower{animation:lowerIn .65s .25s cubic-bezier(0,0,.2,1) both}
 /* match-time progress under the clock */
 .tprog{display:none;width:min(34vw,520px);height:6px;margin-top:8px;border-radius:99px;background:var(--bl);overflow:hidden}
-.tprog i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .1s linear}
+.tprog i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px}
 .clockbox.warn .tprog i{background:#d99a00}.clockbox.crit .tprog i,.clockbox.pause .tprog i{background:#e5372a}
 .mid{transition:background-color .6s cubic-bezier(.65,0,.35,1),color .6s}
 /* phone clock */
@@ -525,6 +527,7 @@ const tkOf=mid=>{const m=S.meta[mid]||{};return mid+(m.rep&&!isPre(mid)?'r':'')}
 const tget=tk=>T[tk]||{st:'ready',base:0,at:0};
 function elapsed(tk){const t=tget(tk);return t.st==='run'?t.base+(Date.now()+corr-t.at):t.base}
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const digits=s=>String(s).split('').map(c=>/\d/.test(c)?`<i>${c}</i>`:c===':'?'<b>:</b>':c).join('');
 function tset(tk,d){T[tk]=d;save('timers/'+tk,d)}
 function tStart(mid){
   const tk=tkOf(mid),t=tget(tk),now=Date.now()+corr;
@@ -599,7 +602,7 @@ function tick(){
   const R=route();
   if(R.v==='board'){
     const mid=liveMid(),tk=tkOf(mid),v=tView(mid),e=$('btimer'),s=$('bsub');
-    if(e){if(e.textContent!==v.txt)e.textContent=v.txt;e.className='btimer num '+v.cls;if(s&&s.textContent!==v.sub)s.textContent=v.sub}
+    if(e){if(e.textContent!==v.txt)e.innerHTML=digits(v.txt);e.className='btimer '+v.cls;if(s&&s.textContent!==v.sub)s.textContent=v.sub}
     const pg=$('tprog'),cb=$('cbox');if(pg){const elx=elapsed(tk);pg.style.width=(tget(tk).st==='ready'?0:Math.min(1,Math.max(0,elx/DUR))*100)+'%'}if(cb)cb.className='clockbox '+v.cls;
     const t=tget(tk),el=elapsed(tk),pr=lastEl[tk];
     if(t.st==='run'&&pr!=null&&soundOn){
@@ -614,6 +617,8 @@ function tick(){
     lastEl[tk]=t.st==='run'?el:null;
     if(animUntil&&Date.now()>animUntil){animUntil=0;animKind=null;render()}
     if(trUntil&&Date.now()>trUntil){trUntil=0;render()}
+    if(tbUntil&&Date.now()>tbUntil){tbUntil=0;render()}
+    if(t.st==='run'&&pr!=null&&pr<DUR&&el>=DUR)setTimeout(render,0);   // 3:00 reached: shrink the clock back
   }
   if(R.v==='match'){
     const tk=tkOf(R.mid),v=tView(R.mid),e=$('clock');
@@ -625,7 +630,7 @@ function tick(){
 
 /* ---------- reveal animation ---------- */
 function countUp(el,to,t0,d){
-  const go=now=>{const p=Math.min(1,Math.max(0,(now-t0)/d)),v=Math.round(to*(1-Math.pow(1-p,3)));el.textContent=fmt(v);if(p<1&&animUntil)requestAnimationFrame(go)};
+  const go=now=>{const p=Math.min(1,Math.max(0,(now-t0)/d));el.textContent=p<1?String(Math.floor(to/2*(1-Math.pow(1-p,3)))):fmt(to);if(p<1&&animUntil)requestAnimationFrame(go)};
   el.textContent='0';requestAnimationFrame(go);
 }
 function playReveal(kind){
@@ -639,7 +644,7 @@ function playReveal(kind){
     setTimeout(()=>{const d=document.querySelector('.board .duel');if(d&&d.dataset.lead)d.classList.add(d.dataset.lead)},5200);
   }else if(soundOn)SFX.fanfare();
 }
-let prevFocus,trUntil=0,trKind='',sty='e',selT=null,sortK='mu',sortD=-1,bt='auto',db=null,ro=false,edC='b',protOpen=false,resetAsk=false,syncS=['busy','連線中…'];
+let prevTb,tbUntil=0,tbKind='',prevFocus,trUntil=0,trKind='',sty='e',selT=null,sortK='mu',sortD=-1,bt='auto',db=null,ro=false,edC='b',protOpen=false,resetAsk=false,syncS=['busy','連線中…'];
 const undo=[],pend={},saving={},tmr={};
 try{bt=['light','dark'].includes(localStorage.getItem('colcon-bt'))?localStorage.getItem('colcon-bt'):'auto'}catch(e){}
 try{edC=localStorage.getItem('colcon-c')==='w'?'w':'b'}catch(e){}
@@ -727,12 +732,17 @@ function vBoard(){
   prevFocus=focus;
   const tr=trUntil&&Date.now()<trUntil?'tr-'+trKind:'';
   const leadCls=diff>0?'lb':diff<0?'lw':'';
+  const tt0=tget(tkOf(mid)),tbig=tt0.st!=='ready'&&elapsed(tkOf(mid))<DUR&&!m.done;
+  if(prevTb!==undefined&&prevTb!==tbig&&!tbUntil&&performance.now()>2500&&!matchMedia('(prefers-reduced-motion: reduce)').matches){tbKind=tbig?'grow':'shrink';tbUntil=Date.now()+950}
+  prevTb=tbig;
+  const tb=tbUntil&&Date.now()<tbUntil?'tb-'+tbKind:(tbig?'tbig':'');
+  const pw=tt0.st==='ready'?0:Math.min(1,Math.max(0,elapsed(tkOf(mid))/DUR))*100;
   const midHtml=show?`<div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb" data-to="${r.b[k]}">${fmt(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw" data-to="${r.w[k]}">${fmt(r.w[k])}</b></div>`).join('')}`
     :`<div class="hidmsg"><b>${m.done?'分數已確認':'計分中'}</b><span>${m.done?'即將揭曉結果':'比分將於終場揭曉'}</span></div>`;
-  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''} ${focus&&tr!=='tr-hide'?'focus':''} ${tr}" data-s="${sty}">
+  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''} ${focus&&tr!=='tr-hide'?'focus':''} ${tr} ${tb}" data-s="${sty}">
    <section class="hero">
     <div class="lhead"><div class="lh-l">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span></div>
-     <div class="clockbox ${tv.cls}" id="cbox"><span id="btimer" class="btimer num ${tv.cls}">${tv.txt}</span><div class="tprog"><i id="tprog"></i></div><small id="bsub">${tv.sub}</small></div>
+     <div class="clockbox ${tv.cls}" id="cbox"><span id="btimer" class="btimer ${tv.cls}">${digits(tv.txt)}</span><div class="tprog"><i id="tprog" style="width:${pw}%"></i></div><small id="bsub">${tv.sub}</small></div>
      <div class="lh-r"><span class="verdict">${verdict}</span></div></div>
     <div class="duel ${anim==='full'?'':leadCls} ${show?'':'hide'}" data-lead="${leadCls}">${pan('b')}
      <div class="mid">${midHtml}</div>
@@ -877,7 +887,7 @@ function render(){
   if(R.v==='setup'&&document.activeElement&&document.activeElement.matches('#app input,#app textarea'))return;
   $('nav').innerHTML=nav(R.v);
   document.body.dataset.v=R.v;
-  if(R.v==='board'&&((animUntil&&Date.now()<animUntil)||(trUntil&&Date.now()<trUntil))){$('nav').innerHTML=nav(R.v);return}
+  if(R.v==='board'&&((animUntil&&Date.now()<animUntil)||(trUntil&&Date.now()<trUntil)||(tbUntil&&Date.now()<tbUntil))){$('nav').innerHTML=nav(R.v);return}
   VIS=R.v==='board';
   try{app.innerHTML=R.v==='board'?vBoard():R.v==='setup'?vSetup():R.v==='stats'?vStats():R.v==='match'?vMatch(R.mid):vRef()}finally{VIS=false;HOLD=null}
 }

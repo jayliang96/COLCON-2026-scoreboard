@@ -7,6 +7,7 @@ const tkOf=mid=>{const m=S.meta[mid]||{};return mid+(m.rep&&!isPre(mid)?'r':'')}
 const tget=tk=>T[tk]||{st:'ready',base:0,at:0};
 function elapsed(tk){const t=tget(tk);return t.st==='run'?t.base+(Date.now()+corr-t.at):t.base}
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const digits=s=>String(s).split('').map(c=>/\d/.test(c)?`<i>${c}</i>`:c===':'?'<b>:</b>':c).join('');
 function tset(tk,d){T[tk]=d;save('timers/'+tk,d)}
 function tStart(mid){
   const tk=tkOf(mid),t=tget(tk),now=Date.now()+corr;
@@ -81,7 +82,7 @@ function tick(){
   const R=route();
   if(R.v==='board'){
     const mid=liveMid(),tk=tkOf(mid),v=tView(mid),e=$('btimer'),s=$('bsub');
-    if(e){if(e.textContent!==v.txt)e.textContent=v.txt;e.className='btimer num '+v.cls;if(s&&s.textContent!==v.sub)s.textContent=v.sub}
+    if(e){if(e.textContent!==v.txt)e.innerHTML=digits(v.txt);e.className='btimer '+v.cls;if(s&&s.textContent!==v.sub)s.textContent=v.sub}
     const pg=$('tprog'),cb=$('cbox');if(pg){const elx=elapsed(tk);pg.style.width=(tget(tk).st==='ready'?0:Math.min(1,Math.max(0,elx/DUR))*100)+'%'}if(cb)cb.className='clockbox '+v.cls;
     const t=tget(tk),el=elapsed(tk),pr=lastEl[tk];
     if(t.st==='run'&&pr!=null&&soundOn){
@@ -96,6 +97,8 @@ function tick(){
     lastEl[tk]=t.st==='run'?el:null;
     if(animUntil&&Date.now()>animUntil){animUntil=0;animKind=null;render()}
     if(trUntil&&Date.now()>trUntil){trUntil=0;render()}
+    if(tbUntil&&Date.now()>tbUntil){tbUntil=0;render()}
+    if(t.st==='run'&&pr!=null&&pr<DUR&&el>=DUR)setTimeout(render,0);   // 3:00 reached: shrink the clock back
   }
   if(R.v==='match'){
     const tk=tkOf(R.mid),v=tView(R.mid),e=$('clock');
@@ -107,7 +110,7 @@ function tick(){
 
 /* ---------- reveal animation ---------- */
 function countUp(el,to,t0,d){
-  const go=now=>{const p=Math.min(1,Math.max(0,(now-t0)/d)),v=Math.round(to*(1-Math.pow(1-p,3)));el.textContent=fmt(v);if(p<1&&animUntil)requestAnimationFrame(go)};
+  const go=now=>{const p=Math.min(1,Math.max(0,(now-t0)/d));el.textContent=p<1?String(Math.floor(to/2*(1-Math.pow(1-p,3)))):fmt(to);if(p<1&&animUntil)requestAnimationFrame(go)};
   el.textContent='0';requestAnimationFrame(go);
 }
 function playReveal(kind){

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>COLCON 2026 積分</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Oswald:wght@500;600;700&family=Michroma&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Oswald:wght@500;600;700&family=Michroma&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 比賽現場的計分台，清楚、硬朗、零歧義
    IDEA: 黑白兩隊的對戰記分板，加上木製 Dice
@@ -192,7 +192,8 @@ nav.top{min-height:60px}
 .lhead{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
 .lh-l{display:flex;gap:14px;align-items:center;flex-wrap:wrap;min-width:0}.lh-r{text-align:right;min-width:0}
 .clockbox{display:flex;flex-direction:column;align-items:center;line-height:1}
-.btimer{font-family:"Barlow Condensed","Oswald",sans-serif;font-style:italic;font-weight:800;font-size:clamp(40px,min(4.6vw,7.4vh),84px);letter-spacing:.01em;color:var(--bi)}
+.btimer{font-family:"Anton","Oswald",sans-serif;font-weight:400;font-size:clamp(40px,min(4.6vw,7.4vh),84px);line-height:1;color:var(--bi);display:inline-flex;align-items:baseline;white-space:nowrap}
+.btimer i{font-style:normal;display:inline-block;width:.56em;text-align:center}.btimer b{font-weight:inherit;display:inline-block;width:.3em;text-align:center;transform:translateY(-.06em)}
 .btimer.ready{color:var(--bm)}.btimer.lead{color:var(--acc)}.btimer.warn{color:#d99a00}.btimer.crit{color:#e5372a}.btimer.end{color:var(--bm)}
 .btimer.pause{color:#e5372a;animation:blink 1s steps(2,start) infinite}
 #bsub{font-size:clamp(12px,min(1vw,1.7vh),15px);color:var(--bm);margin-top:2px;min-height:1.2em;white-space:nowrap}
@@ -245,21 +246,22 @@ body.ctl-on .ctl{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
  .board .big,.board[data-s=e] .big{font-size:clamp(64px,min(46cqh,62cqw),400px)}
  .board.tr-hide{animation:rowsHide .9s cubic-bezier(.65,0,.35,1) both}
  .board.tr-show{animation:rowsShow .9s cubic-bezier(.65,0,.35,1) both}
- .board.focus .btimer{font-size:clamp(64px,min(7vw,12.5vh),150px)}
- .board.tr-hide .btimer{animation:tGrow .9s cubic-bezier(.65,0,.35,1) both}
- .board.tr-show .btimer{animation:tGrow .9s cubic-bezier(.65,0,.35,1) reverse both}
- .board.focus .tprog,.board.tr-hide .tprog{display:block}
+ .board.tbig .btimer{font-size:clamp(90px,min(12vw,21vh),260px)}
+ .board.tb-grow .btimer{animation:tGrow .9s cubic-bezier(.65,0,.35,1) both}
+ .board.tb-shrink .btimer{animation:tGrow .9s cubic-bezier(.65,0,.35,1) reverse both}
+ .board.tbig .tprog,.board.tb-grow .tprog,.board.tb-shrink .tprog{display:block}
+ .board.tbig .tprog{width:min(46vw,760px);height:8px}
 }
 @keyframes rowsHide{from{grid-template-rows:minmax(0,1.9fr) minmax(0,1fr);row-gap:clamp(10px,2vh,28px)}to{grid-template-rows:minmax(0,1.9fr) minmax(0,0fr);row-gap:0}}
 @keyframes rowsShow{from{grid-template-rows:minmax(0,1.9fr) minmax(0,0fr);row-gap:0}to{grid-template-rows:minmax(0,1.9fr) minmax(0,1fr);row-gap:clamp(10px,2vh,28px)}}
-@keyframes tGrow{from{font-size:clamp(40px,min(4.6vw,7.4vh),84px)}to{font-size:clamp(64px,min(7vw,12.5vh),150px)}}
+@keyframes tGrow{from{font-size:clamp(40px,min(4.6vw,7.4vh),84px)}to{font-size:clamp(90px,min(12vw,21vh),260px)}}
 @keyframes lowerOut{to{opacity:0;transform:translateY(48px)}}
 @keyframes lowerIn{from{opacity:0;transform:translateY(48px)}}
 .board.tr-hide .lower{animation:lowerOut .5s cubic-bezier(.4,0,1,1) both}
 .board.tr-show .lower{animation:lowerIn .65s .25s cubic-bezier(0,0,.2,1) both}
 /* match-time progress under the clock */
 .tprog{display:none;width:min(34vw,520px);height:6px;margin-top:8px;border-radius:99px;background:var(--bl);overflow:hidden}
-.tprog i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .1s linear}
+.tprog i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px}
 .clockbox.warn .tprog i{background:#d99a00}.clockbox.crit .tprog i,.clockbox.pause .tprog i{background:#e5372a}
 .mid{transition:background-color .6s cubic-bezier(.65,0,.35,1),color .6s}
 /* phone clock */
