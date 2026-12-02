@@ -203,68 +203,46 @@ nav.top{min-height:60px}
 }
 @media(min-width:961px) and (max-width:1200px) and (min-height:700px){.br2{grid-template-columns:2.6em minmax(0,1fr) minmax(0,1fr) 2.6em;grid-template-areas:". l l ." "n1 b1 b2 n2"}}
 
-/* ===== E 簡報（俐落版）：深藍、淺灰藍、切角、細線、精準對齊 ===== */
-.board[data-s=e]{--bb:light-dark(#e8edf3,#0d1f3b);--bc:light-dark(#fff,#132a4c);--bl:light-dark(#cfd8e3,#2a4469);--bm:light-dark(#5b6b84,#9db3d1);--bi:light-dark(#13284b,#eef3fa);--acc:light-dark(#13284b,#9cc3e8);--sky:#9cc3e8;--slate:#45556e;--bk:#13284b;--wh:#fff;--midbg:light-dark(#f6f8fb,#102443);--cut:clamp(14px,1.4vw,26px);position:relative;isolation:isolate}
+/* ===== E 簡報：A 精修的骨架（圓角、柔和立體、木色）＋ COLCON 簡報的深藍、立方體網格、Y 記號 ===== */
+.board[data-s=e]{--bb:light-dark(#e8edf3,#0c1c36);--bc:light-dark(#fff,#13284b);--bl:light-dark(#d6dee8,#24406a);--bm:light-dark(#5d6d86,#9db3d1);--bi:light-dark(#13284b,#eef3fa);--acc:var(--wood);--bk:#13284b;--wh:#fff;--midbg:light-dark(#f5f7fa,#102443);position:relative;isolation:isolate}
 .board[data-s=e]::before{content:"";position:absolute;right:-30px;top:-20px;width:260px;height:170px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27260%27%20height%3D%27170%27%3E%3Cpath%20d%3D%27M40.0%208.0%20L59.1%2019.0%20L59.1%2041.0%20L40.0%2052.0%20L20.9%2041.0%20L20.9%2019.0%20Z%20M40.0%2030.0%20L20.9%2019.0%20M40.0%2030.0%20L59.1%2019.0%20M40.0%2030.0%20L40.0%2052.0%20M78.1%208.0%20L97.2%2019.0%20L97.2%2041.0%20L78.1%2052.0%20L59.1%2041.0%20L59.1%2019.0%20Z%20M78.1%2030.0%20L59.1%2019.0%20M78.1%2030.0%20L97.2%2019.0%20M78.1%2030.0%20L78.1%2052.0%20M116.2%208.0%20L135.3%2019.0%20L135.3%2041.0%20L116.2%2052.0%20L97.2%2041.0%20L97.2%2019.0%20Z%20M116.2%2030.0%20L97.2%2019.0%20M116.2%2030.0%20L135.3%2019.0%20M116.2%2030.0%20L116.2%2052.0%20M154.3%208.0%20L173.4%2019.0%20L173.4%2041.0%20L154.3%2052.0%20L135.3%2041.0%20L135.3%2019.0%20Z%20M154.3%2030.0%20L135.3%2019.0%20M154.3%2030.0%20L173.4%2019.0%20M154.3%2030.0%20L154.3%2052.0%20M192.4%208.0%20L211.5%2019.0%20L211.5%2041.0%20L192.4%2052.0%20L173.4%2041.0%20L173.4%2019.0%20Z%20M192.4%2030.0%20L173.4%2019.0%20M192.4%2030.0%20L211.5%2019.0%20M192.4%2030.0%20L192.4%2052.0%20M59.1%2041.0%20L78.1%2052.0%20L78.1%2074.0%20L59.1%2085.0%20L40.0%2074.0%20L40.0%2052.0%20Z%20M59.1%2063.0%20L40.0%2052.0%20M59.1%2063.0%20L78.1%2052.0%20M59.1%2063.0%20L59.1%2085.0%20M97.2%2041.0%20L116.2%2052.0%20L116.2%2074.0%20L97.2%2085.0%20L78.1%2074.0%20L78.1%2052.0%20Z%20M97.2%2063.0%20L78.1%2052.0%20M97.2%2063.0%20L116.2%2052.0%20M97.2%2063.0%20L97.2%2085.0%20M135.3%2041.0%20L154.3%2052.0%20L154.3%2074.0%20L135.3%2085.0%20L116.2%2074.0%20L116.2%2052.0%20Z%20M135.3%2063.0%20L116.2%2052.0%20M135.3%2063.0%20L154.3%2052.0%20M135.3%2063.0%20L135.3%2085.0%20M173.4%2041.0%20L192.4%2052.0%20L192.4%2074.0%20L173.4%2085.0%20L154.3%2074.0%20L154.3%2052.0%20Z%20M173.4%2063.0%20L154.3%2052.0%20M173.4%2063.0%20L192.4%2052.0%20M173.4%2063.0%20L173.4%2085.0%20M40.0%2074.0%20L59.1%2085.0%20L59.1%20107.0%20L40.0%20118.0%20L20.9%20107.0%20L20.9%2085.0%20Z%20M40.0%2096.0%20L20.9%2085.0%20M40.0%2096.0%20L59.1%2085.0%20M40.0%2096.0%20L40.0%20118.0%20M78.1%2074.0%20L97.2%2085.0%20L97.2%20107.0%20L78.1%20118.0%20L59.1%20107.0%20L59.1%2085.0%20Z%20M78.1%2096.0%20L59.1%2085.0%20M78.1%2096.0%20L97.2%2085.0%20M78.1%2096.0%20L78.1%20118.0%20M116.2%2074.0%20L135.3%2085.0%20L135.3%20107.0%20L116.2%20118.0%20L97.2%20107.0%20L97.2%2085.0%20Z%20M116.2%2096.0%20L97.2%2085.0%20M116.2%2096.0%20L135.3%2085.0%20M116.2%2096.0%20L116.2%20118.0%20M59.1%20107.0%20L78.1%20118.0%20L78.1%20140.0%20L59.1%20151.0%20L40.0%20140.0%20L40.0%20118.0%20Z%20M59.1%20129.0%20L40.0%20118.0%20M59.1%20129.0%20L78.1%20118.0%20M59.1%20129.0%20L59.1%20151.0%20M97.2%20107.0%20L116.2%20118.0%20L116.2%20140.0%20L97.2%20151.0%20L78.1%20140.0%20L78.1%20118.0%20Z%20M97.2%20129.0%20L78.1%20118.0%20M97.2%20129.0%20L116.2%20118.0%20M97.2%20129.0%20L97.2%20151.0%27%20fill%3D%27none%27%20stroke%3D%27%2313284b%27%20stroke-width%3D%273%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E") no-repeat;opacity:.13;z-index:-1;pointer-events:none}
 .board[data-s=e].dk::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27260%27%20height%3D%27170%27%3E%3Cpath%20d%3D%27M40.0%208.0%20L59.1%2019.0%20L59.1%2041.0%20L40.0%2052.0%20L20.9%2041.0%20L20.9%2019.0%20Z%20M40.0%2030.0%20L20.9%2019.0%20M40.0%2030.0%20L59.1%2019.0%20M40.0%2030.0%20L40.0%2052.0%20M78.1%208.0%20L97.2%2019.0%20L97.2%2041.0%20L78.1%2052.0%20L59.1%2041.0%20L59.1%2019.0%20Z%20M78.1%2030.0%20L59.1%2019.0%20M78.1%2030.0%20L97.2%2019.0%20M78.1%2030.0%20L78.1%2052.0%20M116.2%208.0%20L135.3%2019.0%20L135.3%2041.0%20L116.2%2052.0%20L97.2%2041.0%20L97.2%2019.0%20Z%20M116.2%2030.0%20L97.2%2019.0%20M116.2%2030.0%20L135.3%2019.0%20M116.2%2030.0%20L116.2%2052.0%20M154.3%208.0%20L173.4%2019.0%20L173.4%2041.0%20L154.3%2052.0%20L135.3%2041.0%20L135.3%2019.0%20Z%20M154.3%2030.0%20L135.3%2019.0%20M154.3%2030.0%20L173.4%2019.0%20M154.3%2030.0%20L154.3%2052.0%20M192.4%208.0%20L211.5%2019.0%20L211.5%2041.0%20L192.4%2052.0%20L173.4%2041.0%20L173.4%2019.0%20Z%20M192.4%2030.0%20L173.4%2019.0%20M192.4%2030.0%20L211.5%2019.0%20M192.4%2030.0%20L192.4%2052.0%20M59.1%2041.0%20L78.1%2052.0%20L78.1%2074.0%20L59.1%2085.0%20L40.0%2074.0%20L40.0%2052.0%20Z%20M59.1%2063.0%20L40.0%2052.0%20M59.1%2063.0%20L78.1%2052.0%20M59.1%2063.0%20L59.1%2085.0%20M97.2%2041.0%20L116.2%2052.0%20L116.2%2074.0%20L97.2%2085.0%20L78.1%2074.0%20L78.1%2052.0%20Z%20M97.2%2063.0%20L78.1%2052.0%20M97.2%2063.0%20L116.2%2052.0%20M97.2%2063.0%20L97.2%2085.0%20M135.3%2041.0%20L154.3%2052.0%20L154.3%2074.0%20L135.3%2085.0%20L116.2%2074.0%20L116.2%2052.0%20Z%20M135.3%2063.0%20L116.2%2052.0%20M135.3%2063.0%20L154.3%2052.0%20M135.3%2063.0%20L135.3%2085.0%20M173.4%2041.0%20L192.4%2052.0%20L192.4%2074.0%20L173.4%2085.0%20L154.3%2074.0%20L154.3%2052.0%20Z%20M173.4%2063.0%20L154.3%2052.0%20M173.4%2063.0%20L192.4%2052.0%20M173.4%2063.0%20L173.4%2085.0%20M40.0%2074.0%20L59.1%2085.0%20L59.1%20107.0%20L40.0%20118.0%20L20.9%20107.0%20L20.9%2085.0%20Z%20M40.0%2096.0%20L20.9%2085.0%20M40.0%2096.0%20L59.1%2085.0%20M40.0%2096.0%20L40.0%20118.0%20M78.1%2074.0%20L97.2%2085.0%20L97.2%20107.0%20L78.1%20118.0%20L59.1%20107.0%20L59.1%2085.0%20Z%20M78.1%2096.0%20L59.1%2085.0%20M78.1%2096.0%20L97.2%2085.0%20M78.1%2096.0%20L78.1%20118.0%20M116.2%2074.0%20L135.3%2085.0%20L135.3%20107.0%20L116.2%20118.0%20L97.2%20107.0%20L97.2%2085.0%20Z%20M116.2%2096.0%20L97.2%2085.0%20M116.2%2096.0%20L135.3%2085.0%20M116.2%2096.0%20L116.2%20118.0%20M59.1%20107.0%20L78.1%20118.0%20L78.1%20140.0%20L59.1%20151.0%20L40.0%20140.0%20L40.0%20118.0%20Z%20M59.1%20129.0%20L40.0%20118.0%20M59.1%20129.0%20L78.1%20118.0%20M59.1%20129.0%20L59.1%20151.0%20M97.2%20107.0%20L116.2%20118.0%20L116.2%20140.0%20L97.2%20151.0%20L78.1%20140.0%20L78.1%20118.0%20Z%20M97.2%20129.0%20L78.1%20118.0%20M97.2%20129.0%20L116.2%20118.0%20M97.2%20129.0%20L97.2%20151.0%27%20fill%3D%27none%27%20stroke%3D%27%239cc3e8%27%20stroke-width%3D%273%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E");opacity:.18}@media(prefers-color-scheme:dark){.board[data-s=e]:not(.lt)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27260%27%20height%3D%27170%27%3E%3Cpath%20d%3D%27M40.0%208.0%20L59.1%2019.0%20L59.1%2041.0%20L40.0%2052.0%20L20.9%2041.0%20L20.9%2019.0%20Z%20M40.0%2030.0%20L20.9%2019.0%20M40.0%2030.0%20L59.1%2019.0%20M40.0%2030.0%20L40.0%2052.0%20M78.1%208.0%20L97.2%2019.0%20L97.2%2041.0%20L78.1%2052.0%20L59.1%2041.0%20L59.1%2019.0%20Z%20M78.1%2030.0%20L59.1%2019.0%20M78.1%2030.0%20L97.2%2019.0%20M78.1%2030.0%20L78.1%2052.0%20M116.2%208.0%20L135.3%2019.0%20L135.3%2041.0%20L116.2%2052.0%20L97.2%2041.0%20L97.2%2019.0%20Z%20M116.2%2030.0%20L97.2%2019.0%20M116.2%2030.0%20L135.3%2019.0%20M116.2%2030.0%20L116.2%2052.0%20M154.3%208.0%20L173.4%2019.0%20L173.4%2041.0%20L154.3%2052.0%20L135.3%2041.0%20L135.3%2019.0%20Z%20M154.3%2030.0%20L135.3%2019.0%20M154.3%2030.0%20L173.4%2019.0%20M154.3%2030.0%20L154.3%2052.0%20M192.4%208.0%20L211.5%2019.0%20L211.5%2041.0%20L192.4%2052.0%20L173.4%2041.0%20L173.4%2019.0%20Z%20M192.4%2030.0%20L173.4%2019.0%20M192.4%2030.0%20L211.5%2019.0%20M192.4%2030.0%20L192.4%2052.0%20M59.1%2041.0%20L78.1%2052.0%20L78.1%2074.0%20L59.1%2085.0%20L40.0%2074.0%20L40.0%2052.0%20Z%20M59.1%2063.0%20L40.0%2052.0%20M59.1%2063.0%20L78.1%2052.0%20M59.1%2063.0%20L59.1%2085.0%20M97.2%2041.0%20L116.2%2052.0%20L116.2%2074.0%20L97.2%2085.0%20L78.1%2074.0%20L78.1%2052.0%20Z%20M97.2%2063.0%20L78.1%2052.0%20M97.2%2063.0%20L116.2%2052.0%20M97.2%2063.0%20L97.2%2085.0%20M135.3%2041.0%20L154.3%2052.0%20L154.3%2074.0%20L135.3%2085.0%20L116.2%2074.0%20L116.2%2052.0%20Z%20M135.3%2063.0%20L116.2%2052.0%20M135.3%2063.0%20L154.3%2052.0%20M135.3%2063.0%20L135.3%2085.0%20M173.4%2041.0%20L192.4%2052.0%20L192.4%2074.0%20L173.4%2085.0%20L154.3%2074.0%20L154.3%2052.0%20Z%20M173.4%2063.0%20L154.3%2052.0%20M173.4%2063.0%20L192.4%2052.0%20M173.4%2063.0%20L173.4%2085.0%20M40.0%2074.0%20L59.1%2085.0%20L59.1%20107.0%20L40.0%20118.0%20L20.9%20107.0%20L20.9%2085.0%20Z%20M40.0%2096.0%20L20.9%2085.0%20M40.0%2096.0%20L59.1%2085.0%20M40.0%2096.0%20L40.0%20118.0%20M78.1%2074.0%20L97.2%2085.0%20L97.2%20107.0%20L78.1%20118.0%20L59.1%20107.0%20L59.1%2085.0%20Z%20M78.1%2096.0%20L59.1%2085.0%20M78.1%2096.0%20L97.2%2085.0%20M78.1%2096.0%20L78.1%20118.0%20M116.2%2074.0%20L135.3%2085.0%20L135.3%20107.0%20L116.2%20118.0%20L97.2%20107.0%20L97.2%2085.0%20Z%20M116.2%2096.0%20L97.2%2085.0%20M116.2%2096.0%20L135.3%2085.0%20M116.2%2096.0%20L116.2%20118.0%20M59.1%20107.0%20L78.1%20118.0%20L78.1%20140.0%20L59.1%20151.0%20L40.0%20140.0%20L40.0%20118.0%20Z%20M59.1%20129.0%20L40.0%20118.0%20M59.1%20129.0%20L78.1%20118.0%20M59.1%20129.0%20L59.1%20151.0%20M97.2%20107.0%20L116.2%20118.0%20L116.2%20140.0%20L97.2%20151.0%20L78.1%20140.0%20L78.1%20118.0%20Z%20M97.2%20129.0%20L78.1%20118.0%20M97.2%20129.0%20L116.2%20118.0%20M97.2%20129.0%20L97.2%20151.0%27%20fill%3D%27none%27%20stroke%3D%27%239cc3e8%27%20stroke-width%3D%273%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E");opacity:.18}}
 .board[data-s=e]::after{content:"";position:absolute;left:clamp(8px,1vw,20px);bottom:clamp(8px,1vh,16px);width:42px;height:42px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2760%27%20height%3D%2760%27%3E%3Cpath%20d%3D%27M30%2030%20L30%204%20M30%2030%20L7.5%2043%20M30%2030%20L52.5%2043%27%20stroke%3D%27%2313284b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27/%3E%3C/svg%3E") no-repeat center/contain;opacity:.35;z-index:-1;pointer-events:none}
-.board[data-s=e] .num{font-family:"Oswald","Noto Sans TC",sans-serif;font-weight:500;font-variant-numeric:tabular-nums}
-.board[data-s=e] .big{font-family:"Oswald",sans-serif;font-weight:600;line-height:.86;letter-spacing:-.01em}
-.board[data-s=e] .lhead{gap:16px}
-.board[data-s=e] .lhead b{font-family:"Oswald","Noto Sans TC",sans-serif;font-weight:600;font-size:1.2em;color:var(--acc)}
-
-.board[data-s=e] .tag{border-radius:2px;padding:2px 10px;background:var(--bk);font-weight:500}
-.board[data-s=e] .tag.end{background:#2f7a52}.board[data-s=e] .tag.next{background:var(--slate)}
-/* panels: chamfered corners, hairline frames, edge rule */
-.board[data-s=e] .duel{background:transparent;box-shadow:none;border-radius:0;gap:clamp(8px,.8vw,14px);overflow:visible}
-.board[data-s=e] .pan,.board[data-s=e] .mid{border-radius:0;position:relative}
-.board[data-s=e] .pan.blk{background:#13284b;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,0 100%);box-shadow:none}
-.board[data-s=e] .pan.wht{background:#fff;color:#13284b;clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%,0 var(--cut));box-shadow:none}
-.board[data-s=e] .sd{font-family:"Michroma",sans-serif;font-size:13px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
-.board[data-s=e] .crown{display:none}
-.board[data-s=e] .tn{font-weight:700;letter-spacing:.01em}
-.board[data-s=e] .mid{box-shadow:none;justify-content:center}
-.board[data-s=e] .duel.lb .mid{background:#13284b;box-shadow:none}
-.board[data-s=e] .duel.lw .mid{background:#fff;color:#13284b;box-shadow:none}
-.board[data-s=e] .lead{border:0;border-radius:0;padding:0 0 clamp(4px,1vh,12px);font-family:"Oswald","Noto Sans TC",sans-serif;font-weight:500;font-size:clamp(15px,min(1.3vw,2.2vh),20px);letter-spacing:.04em;text-align:center;display:flex;justify-content:center;align-items:baseline;gap:8px}
-.board[data-s=e] .lead b.num{font-size:1.6em;letter-spacing:0}
-.board[data-s=e] .duel.lb .lead{color:rgba(255,255,255,.75)}
-.board[data-s=e] .duel.lb .lead b.num{color:var(--sky)}.board[data-s=e] .duel.lw .lead b.num{color:#13284b}
-.board[data-s=e] .bb,.board[data-s=e] .bw{height:4px;border-radius:0}
-.board[data-s=e] .bb i,.board[data-s=e] .bw i{border-radius:0}
-.board[data-s=e] .duel.lb .bb i{background:var(--sky)}.board[data-s=e] .duel.lb .bw i{background:rgba(255,255,255,.45)}
-.board[data-s=e] .duel.lw .bw i{background:#13284b}.board[data-s=e] .duel.lw .bb i{background:#b9c6d6}
-.board[data-s=e] .br2 .lb{font-family:"Oswald","Noto Sans TC",sans-serif;font-weight:600;font-size:clamp(13px,min(1vw,1.8vh),16px);letter-spacing:.08em;text-transform:uppercase;opacity:.85}
-/* lower cards: white sheet, top navy rule, chamfer */
-.board[data-s=e] .verdict{color:var(--acc)}
-
-/* E — typography: Oswald only for scores, breakdown numbers, match numbers */
+/* typography: Oswald only for scores, breakdown numbers, match numbers */
 .board[data-s=e] .num{font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:500}
 .board[data-s=e] .big,.board[data-s=e] .br2 .num,.board[data-s=e] .lead b.num,.board[data-s=e] .lhead b,.board[data-s=e] .upn .nt{font-family:"Oswald","Noto Sans TC",sans-serif}
-/* E — hierarchy: score area ~65%, quieter lower band */
+.board[data-s=e] .big{font-weight:600;line-height:.86}
+.board[data-s=e] .lhead b{font-weight:600;font-size:1.15em;color:var(--bi)}
+.board[data-s=e] .tag{background:var(--bk);box-shadow:0 0 0 1px light-dark(transparent,#3b5b8a)}.board[data-s=e] .tag.end{background:#2f7a52}.board[data-s=e] .tag.next{background:var(--bm)}
+/* hierarchy: score area ~65% */
 @media(min-width:961px){.board[data-s=e]{grid-template-rows:minmax(0,1.9fr) minmax(min-content,1fr)}}
-.board[data-s=e] .lower{gap:clamp(16px,2.4vw,44px)}
-.board[data-s=e] .card,.board[data-s=e] .upn{border-radius:0;box-shadow:none;clip-path:none;padding:clamp(10px,1.6vh,20px) clamp(14px,1.4vw,24px);-webkit-mask-image:none;mask-image:none}
-.board[data-s=e] .card h2,.board[data-s=e] .uph{font-family:"Noto Sans TC",sans-serif;font-weight:700;font-size:clamp(14px,min(1.05vw,1.9vh),17px);color:var(--acc);background:transparent;padding:0;margin:0 0 clamp(4px,.8vh,10px);border-radius:0;box-shadow:none}
-.board[data-s=e] [data-k]::before{content:none}
-.board[data-s=e] .std{font-size:clamp(13px,min(1.05vw,2vh),18px);color:var(--bi)}
-.board[data-s=e] .std th{color:var(--bm);font-size:12px;font-weight:400;border:0}
-.board[data-s=e] .std td{border-top:0;padding:clamp(2px,.5vh,6px) 6px}
-.board[data-s=e] .std .pts{font-size:1.1em}
-.board[data-s=e] .rk{background:transparent;box-shadow:none;width:auto;height:auto;color:var(--bm);font-weight:500}
-.board[data-s=e] .std tr.q td{font-weight:700;color:var(--acc)}.board[data-s=e] .std tr.q .rk{background:transparent;color:var(--acc)}
-.board[data-s=e] .upn ol{border:0;padding:0;gap:clamp(6px,1.2vh,12px)}
-.board[data-s=e] .upn li::before{display:none}
-.board[data-s=e] .upn li{grid-template-columns:2.4em minmax(0,1fr);font-size:clamp(13px,min(1.05vw,2vh),18px);align-items:baseline}
-.board[data-s=e] .upn .nt{background:transparent;color:var(--acc);font-size:1.5em;font-weight:600;height:auto;display:block}
+/* score panels: A's rounded duel, navy for Black */
+.board[data-s=e] .duel{box-shadow:0 0 0 1px var(--bl),0 14px 40px rgba(19,40,75,.14)}
+.board[data-s=e] .pan.blk{background:#13284b}
+.board[data-s=e] .pan.wht{background:#fff;color:#13284b}
+.board[data-s=e] .sd{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+.board[data-s=e] .crown{display:none}
+.board[data-s=e] .duel.lb .mid{background:#13284b}
+.board[data-s=e] .duel.lw .mid{background:#fff;color:#13284b}
+.board[data-s=e] .lead{border:0;padding-bottom:clamp(4px,1vh,12px);font-weight:500}
+.board[data-s=e] .lead b.num{color:var(--wood);font-size:1.5em}
+.board[data-s=e] .br2 .lb{font-family:"Oswald","Noto Sans TC",sans-serif;font-weight:500;font-size:clamp(12px,min(.95vw,1.7vh),15px);letter-spacing:.06em;text-transform:uppercase}
+.board[data-s=e] .duel.lb .bb i,.board[data-s=e] .duel.lw .bw i{background:var(--wood)}
+.board[data-s=e] .duel.lb .bw i{background:rgba(255,255,255,.45)}.board[data-s=e] .duel.lw .bb i{background:#b9c6d6}
+/* lower band: A's soft cards, quieter type */
+.board[data-s=e] .card{background:var(--bc);border-radius:16px;box-shadow:0 0 0 1px var(--bl)}
+.board[data-s=e] .card h2,.board[data-s=e] .uph{font-weight:700;font-size:clamp(14px,min(1.05vw,1.9vh),17px);color:var(--bi);margin:0 0 clamp(4px,.8vh,10px)}
+.board[data-s=e] .std{font-size:clamp(13px,min(1.05vw,2vh),18px)}
+.board[data-s=e] .std td{border-top:1px solid var(--bl)}
+.board[data-s=e] .rk{background:var(--bl);color:var(--bi)}
+.board[data-s=e] .std tr.q .rk{background:var(--wood);color:#170e04}
+.board[data-s=e] .upn{background:var(--bc);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--wood) 55%,transparent)}
+.board[data-s=e] .upn ol{border:0;padding:0;gap:clamp(8px,1.4vh,14px)}.board[data-s=e] .upn li::before{display:none}.board[data-s=e] .upn li{grid-template-columns:2.4em minmax(0,1fr);align-items:baseline}
+.board[data-s=e] .uph{background:var(--wood);color:#170e04;padding:3px 12px;border-radius:99px}
+.board[data-s=e] .upn li{font-size:clamp(13px,min(1.05vw,2vh),18px)}
+.board[data-s=e] .upn .nt{color:var(--wood);font-weight:600;font-size:1.4em}
 .board[data-s=e] .vs2{flex-wrap:nowrap;gap:6px}.board[data-s=e] .vs2 span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* E — lower layout 1: three plain cards */
-.board[data-s=e][data-l="1"] .card,.board[data-s=e][data-l="1"] .upn{background:var(--bc)}
-/* E — lower layout 2: one open band, grouped by space only */
-.board[data-s=e][data-l="2"] .card,.board[data-s=e][data-l="2"] .upn{background:transparent;padding-inline:0}
-/* E — lower layout 3: one sheet holding all three */
-.board[data-s=e][data-l="3"] .lower{background:var(--bc);gap:0;padding:clamp(8px,1.2vh,16px) clamp(6px,.8vw,12px)}
-.board[data-s=e][data-l="3"] .card,.board[data-s=e][data-l="3"] .upn{background:transparent}
+
 html:fullscreen nav.top{display:none}
 html:fullscreen .board{height:100vh}
 /* stats */
@@ -575,7 +553,7 @@ function editSide(mid,fn){
 function nav(v){
   const L=[['board','看板'],['ref','計分'],['stats','分析'],['setup','設定']];
   return `<b class="brand"><img src="logo.png" alt="COLCON"><span class="num">2026</span></b>${L.map(([h,t])=>`<a href="#${h}" class="${v===h||(v==='match'&&h==='ref')?'on':''}">${t}</a>`).join('')}
-  ${v==='board'?`<span class="stsw">${[['a','A 精修'],['b','B 轉播'],['c','C 藍圖'],['d','D 木紋'],['e','E 簡報']].map(([k,l])=>`<button class="${sty===k?'on':''}" data-act="sty" data-k="${k}">${l}</button>`).join('')}</span>${sty==='e'?`<span class="stsw">${[['1','卡片'],['2','整條'],['3','單面板']].map(([k,l])=>`<button class="${lay===k?'on':''}" data-act="lay" data-k="${k}">${l}</button>`).join('')}</span>`:''}<button class="fsb" data-act="bt">${{auto:'自動',light:'淺色',dark:'深色'}[bt]}</button><button class="fsb" data-act="fs">全螢幕</button>`:''}
+  ${v==='board'?`<span class="stsw">${[['a','A 精修'],['b','B 轉播'],['c','C 藍圖'],['d','D 木紋'],['e','E 簡報']].map(([k,l])=>`<button class="${sty===k?'on':''}" data-act="sty" data-k="${k}">${l}</button>`).join('')}</span><button class="fsb" data-act="bt">${{auto:'自動',light:'淺色',dark:'深色'}[bt]}</button><button class="fsb" data-act="fs">全螢幕</button>`:''}
   <span id="sync" class="sync ${syncS[0]}"><i></i><span>${esc(syncS[1])}</span></span>`;
 }
 const BRK=[['Stair','stair'],['Tower','tower'],['Ramp','ramp'],['Parking','park'],['犯規加分','foul'],['保護分','prot']];
