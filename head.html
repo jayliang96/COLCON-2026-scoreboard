@@ -232,6 +232,13 @@ body.ctl-on .ctl{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .ctl-t{font-size:13px;color:#aaa;padding:0 6px}.ctl-m{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#aaa;padding-left:8px;margin-left:4px;border-left:1px solid #333}
 @media(prefers-reduced-motion:reduce){.ctl{transition:none}}
 .fsb.snd{background:#2f6fc4;border-radius:8px}
+/* phone clock row: fixed height so the pause button never moves */
+.tbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;height:48px;margin:0 0 8px}
+.tbar .clock{margin:0;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbar .startb{width:112px;min-height:44px}.tbar .startb:disabled{background:var(--line);color:var(--mut);opacity:1}
+/* board focus: lower band hidden from kick-off until the result is out */
+@media(min-width:961px){.board.focus{grid-template-rows:minmax(0,1fr)}.board.focus .big{font-size:clamp(90px,min(15vw,32vh),340px)}}
+.board.focus .lower{display:none}
 /* phone clock */
 .clock{margin-left:auto;font-size:20px;font-weight:700;color:var(--ink)}
 .clock.warn{color:#c98a00}.clock.crit,.clock.pause{color:var(--red)}.clock.ready,.clock.end{color:var(--mut);font-size:16px}
@@ -300,7 +307,7 @@ html:fullscreen .board{height:100vh}
 .back{color:inherit;text-decoration:none;padding:8px 10px 8px 0;min-height:44px;display:inline-flex;align-items:center;font-weight:500;color:var(--ink)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:64px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);text-align:left;line-height:1.25}
-.seg button small{font-size:13px;opacity:.7}.seg button b{font-size:34px}
+.seg button small{font-size:13px;opacity:.7}.seg button b{font-size:34px;flex:none}.seg button>span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .seg button.b.on{background:#000;color:#fff;border-color:var(--wood)}
 .seg button.w.on{background:#fff;color:#000;border-color:var(--wood)}
 .hint{font-size:13px;color:var(--mut);margin:6px 0}

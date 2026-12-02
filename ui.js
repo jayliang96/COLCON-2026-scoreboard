@@ -80,10 +80,11 @@ function vBoard(){
   const mx=Math.max(1,...BRK.flatMap(([,k])=>[r.b[k],r.w[k]]));
   const diff=show?r.b.total-r.w.total:0;
   const lead=anim==='full'?'最終比分':diff?(m.done?`差距 <b class="num">${fmt(Math.abs(diff))}</b> 分`:`<b>${diff>0?'Black':'White'}</b> 領先 <b class="num">${fmt(Math.abs(diff))}</b> 分`):(m.done?'同分':'目前同分');
-  const tv=tView(mid);
+  const tv=tView(mid),started=tget(tkOf(mid)).st!=='ready';
+  const focus=started&&!(m.done&&show&&!anim);
   const midHtml=show?`<div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb" data-to="${r.b[k]}">${fmt(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw" data-to="${r.w[k]}">${fmt(r.w[k])}</b></div>`).join('')}`
     :`<div class="hidmsg"><b>${m.done?'分數已確認':'計分中'}</b><span>${m.done?'即將揭曉結果':'比分將於終場揭曉'}</span></div>`;
-  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''}" data-s="${sty}">
+  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''} ${focus?'focus':''}" data-s="${sty}">
    <section class="hero">
     <div class="lhead"><div class="lh-l">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span></div>
      <div class="clockbox"><span id="btimer" class="btimer num ${tv.cls}">${tv.txt}</span><small id="bsub">${tv.sub}</small></div>
@@ -142,7 +143,8 @@ function vMatch(mid){
   const OUT=[['n','正常'],['b','Black 判負'],['w','White 判負'],['x','雙方判負']];
   const vtxt=r.winner?`${esc(label(mid,r.winner))} ${m.done?'獲勝':'領先'} · ${r.reason}`:r.reason||'同分';
   return `<div class="wrap match ${m.done?'locked':''}">
-  <div class="mh"><div class="mtop"><a href="#ref" class="back">← 場次</a><span>第 ${NO(mid)} 場 · ${STAGE[row[2]]}${rep?' · 重賽':''} · ${row[1]}</span><span id="clock" class="clock num"></span>${tget(tkOf(mid)).st==='run'&&elapsed(tkOf(mid))<DUR&&!m.done?'<button class="startb" data-act="tpause">❚❚ 暫停</button>':''}</div>
+  <div class="mh"><div class="mtop"><a href="#ref" class="back">← 場次</a><span>第 ${NO(mid)} 場 · ${STAGE[row[2]]}${rep?' · 重賽':''} · ${row[1]}</span></div>
+   <div class="tbar"><span id="clock" class="clock num"></span><button id="pzb" class="startb" data-act="tpause" disabled>❚❚ 暫停</button></div>
    <div class="seg">${segB('b')}${segB('w')}</div><p class="hint">正在記錄：<b>${edC==='b'?'Black':'White'} 方</b>的場上狀態</p></div>
   ${m.done?'<div class="note">這場已確認終場，內容已鎖定。要修改請到最下方按「取消確認」。</div>':''}
   ${ro?'<div class="note bad">這個帳號沒有寫入權限，請請擁有者把你分享為 Contributor。</div>':''}
@@ -334,6 +336,6 @@ render();
   sub('sides',(id,v)=>{if(v)S.sides[id]=v;else delete S.sides[id]});
   sub('matches',(id,v)=>{if(v)S.meta[id]=v;else delete S.meta[id]});
   sub('timers',(id,v)=>{const pv=T[id];if(v)T[id]=v;else delete T[id];if(pv&&pv.st==='run'&&v&&v.st==='pause'&&route().v==='board'&&soundOn)SFX.horn()});
-  try{room=await claude.use('room');if(room)room.on('tick',p=>{if(route().v==='board'||!p||typeof p.el!=='number'||typeof p.tk!=='string')return;const t=tget(p.tk);if(t.st!=='run')return;const loc=t.base+(Date.now()-t.at);corr=Math.max(-5000,Math.min(5000,p.el-loc))})}catch(x){room=null}
+  try{room=await claude.use('room');if(room)room.on('tick',p=>{if(route().v==='board'||!p||typeof p.el!=='number'||typeof p.tk!=='string')return;const t=tget(p.tk);if(t.st!=='run')return;const loc=t.base+(Date.now()-t.at);const want=Math.max(-5000,Math.min(5000,p.el-loc)),dd=want-corr;if(Math.abs(dd)>250)corr+=Math.max(-150,Math.min(150,dd))})}catch(x){room=null}
   sub('event',(id,v)=>{if(id==='cfg')S.cfg=v||{teams:{},tie:{}};if(id==='live')S.live=v||{}});
 })();

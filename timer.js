@@ -97,6 +97,7 @@ function tick(){
   }
   if(R.v==='match'){
     const tk=tkOf(R.mid),v=tView(R.mid),e=$('clock');
+    const pb=$('pzb');if(pb){const on=tget(tk).st==='run'&&elapsed(tk)<DUR&&!(S.meta[R.mid]||{}).done;if(pb.disabled===on)pb.disabled=!on}
     if(e){e.textContent=v.cls==='ready'?'未開始':v.cls==='lead'?'準備 '+v.txt:v.cls==='end'?'終場':(v.cls==='pause'?'暫停 ':'⏱ ')+v.txt;e.className='clock num '+v.cls}
     if(tget(tk).st!=='ready'&&elapsed(tk)>=DUR+POST&&!phoneNote[tk]){phoneNote[tk]=1;flash('終場 3 秒已過：請記錄 Stair／Tower 的終場狀態')}
   }

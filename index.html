@@ -232,6 +232,13 @@ body.ctl-on .ctl{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .ctl-t{font-size:13px;color:#aaa;padding:0 6px}.ctl-m{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#aaa;padding-left:8px;margin-left:4px;border-left:1px solid #333}
 @media(prefers-reduced-motion:reduce){.ctl{transition:none}}
 .fsb.snd{background:#2f6fc4;border-radius:8px}
+/* phone clock row: fixed height so the pause button never moves */
+.tbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;height:48px;margin:0 0 8px}
+.tbar .clock{margin:0;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbar .startb{width:112px;min-height:44px}.tbar .startb:disabled{background:var(--line);color:var(--mut);opacity:1}
+/* board focus: lower band hidden from kick-off until the result is out */
+@media(min-width:961px){.board.focus{grid-template-rows:minmax(0,1fr)}.board.focus .big{font-size:clamp(90px,min(15vw,32vh),340px)}}
+.board.focus .lower{display:none}
 /* phone clock */
 .clock{margin-left:auto;font-size:20px;font-weight:700;color:var(--ink)}
 .clock.warn{color:#c98a00}.clock.crit,.clock.pause{color:var(--red)}.clock.ready,.clock.end{color:var(--mut);font-size:16px}
@@ -300,7 +307,7 @@ html:fullscreen .board{height:100vh}
 .back{color:inherit;text-decoration:none;padding:8px 10px 8px 0;min-height:44px;display:inline-flex;align-items:center;font-weight:500;color:var(--ink)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:64px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);text-align:left;line-height:1.25}
-.seg button small{font-size:13px;opacity:.7}.seg button b{font-size:34px}
+.seg button small{font-size:13px;opacity:.7}.seg button b{font-size:34px;flex:none}.seg button>span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .seg button.b.on{background:#000;color:#fff;border-color:var(--wood)}
 .seg button.w.on{background:#fff;color:#000;border-color:var(--wood)}
 .hint{font-size:13px;color:var(--mut);margin:6px 0}
@@ -585,6 +592,7 @@ function tick(){
   }
   if(R.v==='match'){
     const tk=tkOf(R.mid),v=tView(R.mid),e=$('clock');
+    const pb=$('pzb');if(pb){const on=tget(tk).st==='run'&&elapsed(tk)<DUR&&!(S.meta[R.mid]||{}).done;if(pb.disabled===on)pb.disabled=!on}
     if(e){e.textContent=v.cls==='ready'?'未開始':v.cls==='lead'?'準備 '+v.txt:v.cls==='end'?'終場':(v.cls==='pause'?'暫停 ':'⏱ ')+v.txt;e.className='clock num '+v.cls}
     if(tget(tk).st!=='ready'&&elapsed(tk)>=DUR+POST&&!phoneNote[tk]){phoneNote[tk]=1;flash('終場 3 秒已過：請記錄 Stair／Tower 的終場狀態')}
   }
@@ -687,10 +695,11 @@ function vBoard(){
   const mx=Math.max(1,...BRK.flatMap(([,k])=>[r.b[k],r.w[k]]));
   const diff=show?r.b.total-r.w.total:0;
   const lead=anim==='full'?'最終比分':diff?(m.done?`差距 <b class="num">${fmt(Math.abs(diff))}</b> 分`:`<b>${diff>0?'Black':'White'}</b> 領先 <b class="num">${fmt(Math.abs(diff))}</b> 分`):(m.done?'同分':'目前同分');
-  const tv=tView(mid);
+  const tv=tView(mid),started=tget(tkOf(mid)).st!=='ready';
+  const focus=started&&!(m.done&&show&&!anim);
   const midHtml=show?`<div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb" data-to="${r.b[k]}">${fmt(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw" data-to="${r.w[k]}">${fmt(r.w[k])}</b></div>`).join('')}`
     :`<div class="hidmsg"><b>${m.done?'分數已確認':'計分中'}</b><span>${m.done?'即將揭曉結果':'比分將於終場揭曉'}</span></div>`;
-  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''}" data-s="${sty}">
+  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''} ${focus?'focus':''}" data-s="${sty}">
    <section class="hero">
     <div class="lhead"><div class="lh-l">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span></div>
      <div class="clockbox"><span id="btimer" class="btimer num ${tv.cls}">${tv.txt}</span><small id="bsub">${tv.sub}</small></div>
@@ -749,7 +758,8 @@ function vMatch(mid){
   const OUT=[['n','正常'],['b','Black 判負'],['w','White 判負'],['x','雙方判負']];
   const vtxt=r.winner?`${esc(label(mid,r.winner))} ${m.done?'獲勝':'領先'} · ${r.reason}`:r.reason||'同分';
   return `<div class="wrap match ${m.done?'locked':''}">
-  <div class="mh"><div class="mtop"><a href="#ref" class="back">← 場次</a><span>第 ${NO(mid)} 場 · ${STAGE[row[2]]}${rep?' · 重賽':''} · ${row[1]}</span><span id="clock" class="clock num"></span>${tget(tkOf(mid)).st==='run'&&elapsed(tkOf(mid))<DUR&&!m.done?'<button class="startb" data-act="tpause">❚❚ 暫停</button>':''}</div>
+  <div class="mh"><div class="mtop"><a href="#ref" class="back">← 場次</a><span>第 ${NO(mid)} 場 · ${STAGE[row[2]]}${rep?' · 重賽':''} · ${row[1]}</span></div>
+   <div class="tbar"><span id="clock" class="clock num"></span><button id="pzb" class="startb" data-act="tpause" disabled>❚❚ 暫停</button></div>
    <div class="seg">${segB('b')}${segB('w')}</div><p class="hint">正在記錄：<b>${edC==='b'?'Black':'White'} 方</b>的場上狀態</p></div>
   ${m.done?'<div class="note">這場已確認終場，內容已鎖定。要修改請到最下方按「取消確認」。</div>':''}
   ${ro?'<div class="note bad">這個帳號沒有寫入權限，請請擁有者把你分享為 Contributor。</div>':''}
@@ -941,7 +951,7 @@ render();
   sub('sides',(id,v)=>{if(v)S.sides[id]=v;else delete S.sides[id]});
   sub('matches',(id,v)=>{if(v)S.meta[id]=v;else delete S.meta[id]});
   sub('timers',(id,v)=>{const pv=T[id];if(v)T[id]=v;else delete T[id];if(pv&&pv.st==='run'&&v&&v.st==='pause'&&route().v==='board'&&soundOn)SFX.horn()});
-  try{room=await claude.use('room');if(room)room.on('tick',p=>{if(route().v==='board'||!p||typeof p.el!=='number'||typeof p.tk!=='string')return;const t=tget(p.tk);if(t.st!=='run')return;const loc=t.base+(Date.now()-t.at);corr=Math.max(-5000,Math.min(5000,p.el-loc))})}catch(x){room=null}
+  try{room=await claude.use('room');if(room)room.on('tick',p=>{if(route().v==='board'||!p||typeof p.el!=='number'||typeof p.tk!=='string')return;const t=tget(p.tk);if(t.st!=='run')return;const loc=t.base+(Date.now()-t.at);const want=Math.max(-5000,Math.min(5000,p.el-loc)),dd=want-corr;if(Math.abs(dd)>250)corr+=Math.max(-150,Math.min(150,dd))})}catch(x){room=null}
   sub('event',(id,v)=>{if(id==='cfg')S.cfg=v||{teams:{},tie:{}};if(id==='live')S.live=v||{}});
 })();
 }</script></body></html>
