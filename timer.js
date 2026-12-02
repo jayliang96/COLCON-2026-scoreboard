@@ -64,12 +64,12 @@ function brass(f,t0,d,g){
   for(const det of [-6,6]){const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=det;o.connect(lp);o.start(T0);o.stop(T0+d+.05)}
   lp.connect(v).connect(master);
 }
-function bell(t0){for(const [r,g,d] of [[1,.22,1.6],[2.76,.1,1.1],[5.4,.06,.7]])tone(760*r,t0,d,'sine',g)}
+function chime(f,t0){for(const [r,g,d] of [[1,.14,1.4],[2,.035,.8]])tone(f*r,t0,d,'sine',g)}   // soft, low two-note chime
 const SFX={
   beep:()=>tone(880,0,.14,'square',.1),
   hi:()=>tone(1320,0,.1,'square',.1),
   charge:()=>{[[392,0,.13],[523,.14,.13],[659,.28,.13],[784,.42,.28],[659,.74,.13],[784,.88,.7]].forEach(([f,t,d])=>brass(f,t,d))},
-  bell:()=>{bell(0);bell(.38)},
+  bell:()=>{chime(587,0);chime(440,.42)},
   buzzer:()=>{tone(110,0,1.5,'sawtooth',.22);tone(117,0,1.5,'square',.12)},
   horn:()=>{brass(98,0,1.1,.2);brass(147,0,1.1,.1)},
   tick:()=>tone(1500,0,.05,'square',.06),
