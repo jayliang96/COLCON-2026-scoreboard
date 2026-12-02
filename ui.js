@@ -1,8 +1,6 @@
-let lay='1',sty='a',selT=null,sortK='mu',sortD=-1,bt='auto',db=null,ro=false,edC='b',protOpen=false,resetAsk=false,syncS=['busy','連線中…'];
+let sty='e',selT=null,sortK='mu',sortD=-1,bt='auto',db=null,ro=false,edC='b',protOpen=false,resetAsk=false,syncS=['busy','連線中…'];
 const undo=[],pend={},saving={},tmr={};
 try{bt=['light','dark'].includes(localStorage.getItem('colcon-bt'))?localStorage.getItem('colcon-bt'):'auto'}catch(e){}
-try{const l=localStorage.getItem('colcon-lay');if(['1','2','3'].includes(l))lay=l}catch(e){}
-try{const s=localStorage.getItem('colcon-style');if(['a','b','c','d','e'].includes(s))sty=s}catch(e){}
 try{edC=localStorage.getItem('colcon-c')==='w'?'w':'b'}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -58,7 +56,7 @@ function editSide(mid,fn){
 function nav(v){
   const L=[['board','看板'],['ref','計分'],['stats','分析'],['setup','設定']];
   return `<b class="brand"><img src="logo.png" alt="COLCON"><span class="num">2026</span></b>${L.map(([h,t])=>`<a href="#${h}" class="${v===h||(v==='match'&&h==='ref')?'on':''}">${t}</a>`).join('')}
-  ${v==='board'?`<span class="stsw">${[['a','A 精修'],['b','B 轉播'],['c','C 藍圖'],['d','D 木紋'],['e','E 簡報']].map(([k,l])=>`<button class="${sty===k?'on':''}" data-act="sty" data-k="${k}">${l}</button>`).join('')}</span><button class="fsb" data-act="bt">${{auto:'自動',light:'淺色',dark:'深色'}[bt]}</button><button class="fsb" data-act="fs">全螢幕</button>`:''}
+  ${v==='board'?`<button class="fsb" data-act="bt">${{auto:'自動',light:'淺色',dark:'深色'}[bt]}</button><button class="fsb" data-act="fs">全螢幕</button>`:''}
   <span id="sync" class="sync ${syncS[0]}"><i></i><span>${esc(syncS[1])}</span></span>`;
 }
 const BRK=[['Stair','stair'],['Tower','tower'],['Ramp','ramp'],['Parking','park'],['犯規加分','foul'],['保護分','prot']];
@@ -74,7 +72,7 @@ function vBoard(){
   const mx=Math.max(1,...BRK.flatMap(([,k])=>[r.b[k],r.w[k]]));
   const diff=r.b.total-r.w.total;
   const lead=diff?(m.done?`差距 <b class="num">${fmt(Math.abs(diff))}</b> 分`:`<b>${diff>0?'Black':'White'}</b> 領先 <b class="num">${fmt(Math.abs(diff))}</b> 分`):(m.done?'同分':'目前同分');
-  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''}" data-s="${sty}" data-l="${lay}">
+  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''}" data-s="${sty}">
    <section class="hero">
     <div class="lhead">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span><span class="verdict">${verdict}</span></div>
     <div class="duel ${diff>0?'lb':diff<0?'lw':''}">${pan('b')}
@@ -216,8 +214,6 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const d=b.dataset,act=d.act,R=route();
   if(act==='side'){edC=d.c;try{localStorage.setItem('colcon-c',edC)}catch(x){}render();return}
-  if(act==='lay'){lay=d.k;try{localStorage.setItem('colcon-lay',lay)}catch(x){}render();return}
-  if(act==='sty'){sty=d.k;try{localStorage.setItem('colcon-style',sty)}catch(x){}render();return}
   if(act==='bt'){bt={auto:'light',light:'dark',dark:'auto'}[bt];try{localStorage.setItem('colcon-bt',bt)}catch(x){}render();return}
   if(act==='sel'){selT=d.t;render();if(e.target.closest('.ovl,.at'))document.querySelector('.det')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
   if(act==='sort'){if(sortK===d.k)sortD=-sortD;else{sortK=d.k;sortD=-1}render();return}
