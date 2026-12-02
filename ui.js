@@ -66,7 +66,7 @@ function vBoard(){
   const mid=liveMid(),row=rowOf(mid),m=S.meta[mid]||{},r=result(mid);
   const tag=m.done?'<span class="tag end">終場</span>':m.st?'<span class="tag">進行中</span>':'<span class="tag next">即將開始</span>';
   const crown=c=>r.winner===c&&(m.done||r.b.total!==r.w.total)?`<span class="crown">${m.done?'勝':'領先'}</span>`:'';
-  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'}"><div class="sd">${c==='b'?'Black 方':'White 方'}${crown(c)}</div><div class="tn">${esc(label(mid,c))}</div><div class="big num">${fmt(r[c].total)}</div></div>`;
+  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'}"><div class="sd">${c==='b'?'Black':'White'}${crown(c)}</div><div class="tn">${esc(label(mid,c))}</div><div class="big num">${fmt(r[c].total)}</div></div>`;
   const verdict=m.done?(r.winner?`${esc(label(mid,r.winner))} 獲勝 · ${r.reason}`:r.reason):(r.replay?'目前同分':'');
   const ko=!isPre(mid)||SCHED.slice(0,12).every(x=>(S.meta[x[0]]||{}).done);
   const next=SCHED.filter(x=>x[0]!==mid&&!(S.meta[x[0]]||{}).done&&NO(x[0])>NO(mid)).slice(0,3);
@@ -82,7 +82,7 @@ function vBoard(){
    </section>
    <div class="lower">
     ${ko?`<section class="card wide"><h2 data-k="Knockout">淘汰賽</h2><div class="brkt">${['m13','m14','m15','m16'].map(bm).join('')}</div></section>`:stdT('A')+stdT('B')}
-    <section class="upn"><h2 class="uph" data-k="Up Next">接下來</h2>${next.length?`<ol>${next.map(x=>`<li><span class="num nt">${x[1]}</span><div><small>第 ${NO(x[0])} 場 · ${STAGE[x[2]]}</small><div class="vs2"><span>${esc(label(x[0],'b'))}</span><i>vs</i><span>${esc(label(x[0],'w'))}</span></div></div></li>`).join('')}</ol>`:'<p class="mut">沒有後續場次</p>'}</section>
+    <section class="upn"><h2 class="uph" data-k="Up Next">接下來</h2>${next.length?`<ol>${next.map(x=>`<li><span class="num nt">#${NO(x[0])}</span><div><small>${STAGE[x[2]]} · ${x[1]}</small><div class="vs2"><span>${esc(label(x[0],'b'))}</span><i>vs</i><span>${esc(label(x[0],'w'))}</span></div></div></li>`).join('')}</ol>`:'<p class="mut">沒有後續場次</p>'}</section>
    </div></div>`;
 }
 function bm(mid){
