@@ -193,7 +193,7 @@ nav.top{min-height:60px}
 .lh-l{display:flex;gap:14px;align-items:center;flex-wrap:wrap;min-width:0}.lh-r{text-align:right;min-width:0}
 .clockbox{display:flex;flex-direction:column;align-items:center;line-height:1}
 .btimer{font-family:"Anton","Oswald",sans-serif;font-weight:400;font-size:clamp(40px,min(4.6vw,7.4vh),84px);line-height:1;color:var(--bi);display:inline-flex;align-items:baseline;white-space:nowrap}
-.btimer i{font-style:normal;display:inline-block;width:.56em;text-align:center}.btimer b{font-weight:inherit;display:inline-block;width:.3em;text-align:center;transform:translateY(-.06em)}
+.btimer i{font-style:normal;display:inline-block;width:.56em;text-align:center}.btimer .c{display:inline-block;width:.3em;text-align:center;transform:translateY(-.06em)}
 .btimer.ready{color:var(--bm)}.btimer.lead{color:var(--acc)}.btimer.warn{color:#d99a00}.btimer.crit{color:#e5372a}.btimer.end{color:var(--bm)}
 .btimer.pause{color:#e5372a;animation:blink 1s steps(2,start) infinite}
 #bsub{font-size:clamp(12px,min(1vw,1.7vh),15px);color:var(--bm);margin-top:2px;min-height:1.2em;white-space:nowrap}
@@ -251,6 +251,9 @@ body.ctl-on .ctl{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
  .board.tb-shrink .btimer{animation:tGrow .9s cubic-bezier(.65,0,.35,1) reverse both}
  .board.tbig .tprog,.board.tb-grow .tprog,.board.tb-shrink .tprog{display:block}
  .board.tbig .tprog{width:min(46vw,760px);height:8px}
+ /* in play: team names move to the centre of their panel */
+ .board.tbig .pan .tn{margin:auto 0;align-self:center;text-align:center;font-size:clamp(24px,min(3vw,5vh),54px);-webkit-line-clamp:3}
+ .board.tbig .pan .big{margin-top:0}
 }
 @keyframes rowsHide{from{grid-template-rows:minmax(0,1.9fr) minmax(0,1fr);row-gap:clamp(10px,2vh,28px)}to{grid-template-rows:minmax(0,1.9fr) minmax(0,0fr);row-gap:0}}
 @keyframes rowsShow{from{grid-template-rows:minmax(0,1.9fr) minmax(0,0fr);row-gap:0}to{grid-template-rows:minmax(0,1.9fr) minmax(0,1fr);row-gap:clamp(10px,2vh,28px)}}
@@ -264,6 +267,10 @@ body.ctl-on .ctl{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .tprog i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px}
 .clockbox.warn .tprog i{background:#d99a00}.clockbox.crit .tprog i,.clockbox.pause .tprog i{background:#e5372a}
 .mid{transition:background-color .6s cubic-bezier(.65,0,.35,1),color .6s}
+/* previous / next match */
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.pnb{display:flex;flex-direction:column;gap:2px;min-height:60px;justify-content:center;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.pnb small{font-size:13px;color:var(--mut)}.pnb b{font-size:17px}.pnb.nx{text-align:right}
 /* phone clock */
 .clock{margin-left:auto;font-size:20px;font-weight:700;color:var(--ink)}
 .clock.warn{color:#c98a00}.clock.crit,.clock.pause{color:var(--red)}.clock.ready,.clock.end{color:var(--mut);font-size:16px}
@@ -527,7 +534,7 @@ const tkOf=mid=>{const m=S.meta[mid]||{};return mid+(m.rep&&!isPre(mid)?'r':'')}
 const tget=tk=>T[tk]||{st:'ready',base:0,at:0};
 function elapsed(tk){const t=tget(tk);return t.st==='run'?t.base+(Date.now()+corr-t.at):t.base}
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const digits=s=>String(s).split('').map(c=>/\d/.test(c)?`<i>${c}</i>`:c===':'?'<b>:</b>':c).join('');
+const digits=s=>String(s).split('').map(c=>/\d/.test(c)?`<i>${c}</i>`:c===':'?'<span class="c">:</span>':c).join('');
 function tset(tk,d){T[tk]=d;save('timers/'+tk,d)}
 function tStart(mid){
   const tk=tkOf(mid),t=tget(tk),now=Date.now()+corr;
@@ -820,6 +827,7 @@ function vMatch(mid){
    ${rep&&r.o==='n'&&(r.reason==='抽籤'||r.reason.includes('待抽籤'))?`<div class="outs two"><button class="${m.lot==='b'?'on':''}" data-act="lot" data-c="b">Black 抽中</button><button class="${m.lot==='w'?'on':''}" data-act="lot" data-c="w">White 抽中</button></div>`:''}
    ${S.live.m!==mid?'<button class="tg ghost" data-act="live">在看板上投影這場</button>':'<p class="hint">✓ 看板正在投影這場</p>'}
    <button class="tg ${m.done?'ghost':'go'}" data-act="done">${m.done?'取消確認（重新開放修改）':'確認終場（雙方代表無異議）'}</button></section>
+  ${(()=>{const i=SCHED.findIndex(x=>x[0]===mid),pv=SCHED[i-1],nx=SCHED[i+1];return `<nav class="pn">${pv?`<a href="#ref-${pv[0]}" class="pnb"><small>上一場</small><b>← 第 ${NO(pv[0])} 場</b></a>`:'<span></span>'}${nx?`<a href="#ref-${nx[0]}" class="pnb nx"><small>下一場</small><b>第 ${NO(nx[0])} 場 →</b></a>`:'<span></span>'}</nav>`})()}
   ${undo.length&&!m.done?'<button class="undo" data-act="undo">↶ 復原</button>':''}</div>`;
 }
 function vSetup(){
@@ -888,8 +896,11 @@ function render(){
   $('nav').innerHTML=nav(R.v);
   document.body.dataset.v=R.v;
   if(R.v==='board'&&((animUntil&&Date.now()<animUntil)||(trUntil&&Date.now()<trUntil)||(tbUntil&&Date.now()<tbUntil))){$('nav').innerHTML=nav(R.v);return}
+  const flip=R.v==='board'?[...document.querySelectorAll('.board .pan .tn')].map(e=>e.getBoundingClientRect()):null,tb0=tbUntil;
   VIS=R.v==='board';
   try{app.innerHTML=R.v==='board'?vBoard():R.v==='setup'?vSetup():R.v==='stats'?vStats():R.v==='match'?vMatch(R.mid):vRef()}finally{VIS=false;HOLD=null}
+  if(flip&&flip.length&&tbUntil&&!tb0)document.querySelectorAll('.board .pan .tn').forEach((e,i)=>{const a=flip[i],b=e.getBoundingClientRect();if(!a||!b.width)return;
+    e.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.height/b.height})`,transformOrigin:'top left'},{transform:'none',transformOrigin:'top left'}],{duration:900,easing:'cubic-bezier(.65,0,.35,1)'})});
 }
 
 /* ---------- events ---------- */

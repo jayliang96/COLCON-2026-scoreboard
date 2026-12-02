@@ -193,7 +193,7 @@ nav.top{min-height:60px}
 .lh-l{display:flex;gap:14px;align-items:center;flex-wrap:wrap;min-width:0}.lh-r{text-align:right;min-width:0}
 .clockbox{display:flex;flex-direction:column;align-items:center;line-height:1}
 .btimer{font-family:"Anton","Oswald",sans-serif;font-weight:400;font-size:clamp(40px,min(4.6vw,7.4vh),84px);line-height:1;color:var(--bi);display:inline-flex;align-items:baseline;white-space:nowrap}
-.btimer i{font-style:normal;display:inline-block;width:.56em;text-align:center}.btimer b{font-weight:inherit;display:inline-block;width:.3em;text-align:center;transform:translateY(-.06em)}
+.btimer i{font-style:normal;display:inline-block;width:.56em;text-align:center}.btimer .c{display:inline-block;width:.3em;text-align:center;transform:translateY(-.06em)}
 .btimer.ready{color:var(--bm)}.btimer.lead{color:var(--acc)}.btimer.warn{color:#d99a00}.btimer.crit{color:#e5372a}.btimer.end{color:var(--bm)}
 .btimer.pause{color:#e5372a;animation:blink 1s steps(2,start) infinite}
 #bsub{font-size:clamp(12px,min(1vw,1.7vh),15px);color:var(--bm);margin-top:2px;min-height:1.2em;white-space:nowrap}
@@ -251,6 +251,9 @@ body.ctl-on .ctl{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
  .board.tb-shrink .btimer{animation:tGrow .9s cubic-bezier(.65,0,.35,1) reverse both}
  .board.tbig .tprog,.board.tb-grow .tprog,.board.tb-shrink .tprog{display:block}
  .board.tbig .tprog{width:min(46vw,760px);height:8px}
+ /* in play: team names move to the centre of their panel */
+ .board.tbig .pan .tn{margin:auto 0;align-self:center;text-align:center;font-size:clamp(24px,min(3vw,5vh),54px);-webkit-line-clamp:3}
+ .board.tbig .pan .big{margin-top:0}
 }
 @keyframes rowsHide{from{grid-template-rows:minmax(0,1.9fr) minmax(0,1fr);row-gap:clamp(10px,2vh,28px)}to{grid-template-rows:minmax(0,1.9fr) minmax(0,0fr);row-gap:0}}
 @keyframes rowsShow{from{grid-template-rows:minmax(0,1.9fr) minmax(0,0fr);row-gap:0}to{grid-template-rows:minmax(0,1.9fr) minmax(0,1fr);row-gap:clamp(10px,2vh,28px)}}
@@ -264,6 +267,10 @@ body.ctl-on .ctl{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .tprog i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px}
 .clockbox.warn .tprog i{background:#d99a00}.clockbox.crit .tprog i,.clockbox.pause .tprog i{background:#e5372a}
 .mid{transition:background-color .6s cubic-bezier(.65,0,.35,1),color .6s}
+/* previous / next match */
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.pnb{display:flex;flex-direction:column;gap:2px;min-height:60px;justify-content:center;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.pnb small{font-size:13px;color:var(--mut)}.pnb b{font-size:17px}.pnb.nx{text-align:right}
 /* phone clock */
 .clock{margin-left:auto;font-size:20px;font-weight:700;color:var(--ink)}
 .clock.warn{color:#c98a00}.clock.crit,.clock.pause{color:var(--red)}.clock.ready,.clock.end{color:var(--mut);font-size:16px}

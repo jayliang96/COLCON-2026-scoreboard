@@ -174,6 +174,7 @@ function vMatch(mid){
    ${rep&&r.o==='n'&&(r.reason==='抽籤'||r.reason.includes('待抽籤'))?`<div class="outs two"><button class="${m.lot==='b'?'on':''}" data-act="lot" data-c="b">Black 抽中</button><button class="${m.lot==='w'?'on':''}" data-act="lot" data-c="w">White 抽中</button></div>`:''}
    ${S.live.m!==mid?'<button class="tg ghost" data-act="live">在看板上投影這場</button>':'<p class="hint">✓ 看板正在投影這場</p>'}
    <button class="tg ${m.done?'ghost':'go'}" data-act="done">${m.done?'取消確認（重新開放修改）':'確認終場（雙方代表無異議）'}</button></section>
+  ${(()=>{const i=SCHED.findIndex(x=>x[0]===mid),pv=SCHED[i-1],nx=SCHED[i+1];return `<nav class="pn">${pv?`<a href="#ref-${pv[0]}" class="pnb"><small>上一場</small><b>← 第 ${NO(pv[0])} 場</b></a>`:'<span></span>'}${nx?`<a href="#ref-${nx[0]}" class="pnb nx"><small>下一場</small><b>第 ${NO(nx[0])} 場 →</b></a>`:'<span></span>'}</nav>`})()}
   ${undo.length&&!m.done?'<button class="undo" data-act="undo">↶ 復原</button>':''}</div>`;
 }
 function vSetup(){
@@ -242,8 +243,11 @@ function render(){
   $('nav').innerHTML=nav(R.v);
   document.body.dataset.v=R.v;
   if(R.v==='board'&&((animUntil&&Date.now()<animUntil)||(trUntil&&Date.now()<trUntil)||(tbUntil&&Date.now()<tbUntil))){$('nav').innerHTML=nav(R.v);return}
+  const flip=R.v==='board'?[...document.querySelectorAll('.board .pan .tn')].map(e=>e.getBoundingClientRect()):null,tb0=tbUntil;
   VIS=R.v==='board';
   try{app.innerHTML=R.v==='board'?vBoard():R.v==='setup'?vSetup():R.v==='stats'?vStats():R.v==='match'?vMatch(R.mid):vRef()}finally{VIS=false;HOLD=null}
+  if(flip&&flip.length&&tbUntil&&!tb0)document.querySelectorAll('.board .pan .tn').forEach((e,i)=>{const a=flip[i],b=e.getBoundingClientRect();if(!a||!b.width)return;
+    e.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.height/b.height})`,transformOrigin:'top left'},{transform:'none',transformOrigin:'top left'}],{duration:900,easing:'cubic-bezier(.65,0,.35,1)'})});
 }
 
 /* ---------- events ---------- */

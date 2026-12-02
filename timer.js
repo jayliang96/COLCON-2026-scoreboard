@@ -7,7 +7,7 @@ const tkOf=mid=>{const m=S.meta[mid]||{};return mid+(m.rep&&!isPre(mid)?'r':'')}
 const tget=tk=>T[tk]||{st:'ready',base:0,at:0};
 function elapsed(tk){const t=tget(tk);return t.st==='run'?t.base+(Date.now()+corr-t.at):t.base}
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const digits=s=>String(s).split('').map(c=>/\d/.test(c)?`<i>${c}</i>`:c===':'?'<b>:</b>':c).join('');
+const digits=s=>String(s).split('').map(c=>/\d/.test(c)?`<i>${c}</i>`:c===':'?'<span class="c">:</span>':c).join('');
 function tset(tk,d){T[tk]=d;save('timers/'+tk,d)}
 function tStart(mid){
   const tk=tkOf(mid),t=tget(tk),now=Date.now()+corr;
