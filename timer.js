@@ -82,6 +82,7 @@ function tick(){
   if(R.v==='board'){
     const mid=liveMid(),tk=tkOf(mid),v=tView(mid),e=$('btimer'),s=$('bsub');
     if(e){if(e.textContent!==v.txt)e.textContent=v.txt;e.className='btimer num '+v.cls;if(s&&s.textContent!==v.sub)s.textContent=v.sub}
+    const pg=$('tprog'),cb=$('cbox');if(pg){const elx=elapsed(tk);pg.style.width=(tget(tk).st==='ready'?0:Math.min(1,Math.max(0,elx/DUR))*100)+'%'}if(cb)cb.className='clockbox '+v.cls;
     const t=tget(tk),el=elapsed(tk),pr=lastEl[tk];
     if(t.st==='run'&&pr!=null&&soundOn){
       const cross=x=>pr<x&&el>=x;
@@ -94,6 +95,7 @@ function tick(){
     if(t.st==='run'&&room&&Math.floor(el/1000)!==Math.floor((pr??el)/1000)){try{room.emit('tick',{tk,el})}catch(x){}}
     lastEl[tk]=t.st==='run'?el:null;
     if(animUntil&&Date.now()>animUntil){animUntil=0;animKind=null;render()}
+    if(trUntil&&Date.now()>trUntil){trUntil=0;render()}
   }
   if(R.v==='match'){
     const tk=tkOf(R.mid),v=tView(R.mid),e=$('clock');
@@ -116,5 +118,6 @@ function playReveal(kind){
     root.querySelectorAll('.br2').forEach((row,i)=>{const at=t0+600+i*450;row.querySelectorAll('.num').forEach(n=>countUp(n,+n.dataset.to,at,400));if(soundOn)setTimeout(SFX.tick,600+i*450)});
     root.querySelectorAll('.big').forEach(n=>countUp(n,+n.dataset.to,t0+3500,1500));
     if(soundOn)setTimeout(SFX.fanfare,5300);
+    setTimeout(()=>{const d=document.querySelector('.board .duel');if(d&&d.dataset.lead)d.classList.add(d.dataset.lead)},5200);
   }else if(soundOn)SFX.fanfare();
 }

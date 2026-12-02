@@ -1,4 +1,4 @@
-let sty='e',selT=null,sortK='mu',sortD=-1,bt='auto',db=null,ro=false,edC='b',protOpen=false,resetAsk=false,syncS=['busy','連線中…'];
+let prevFocus,trUntil=0,trKind='',sty='e',selT=null,sortK='mu',sortD=-1,bt='auto',db=null,ro=false,edC='b',protOpen=false,resetAsk=false,syncS=['busy','連線中…'];
 const undo=[],pend={},saving={},tmr={};
 try{bt=['light','dark'].includes(localStorage.getItem('colcon-bt'))?localStorage.getItem('colcon-bt'):'auto'}catch(e){}
 try{edC=localStorage.getItem('colcon-c')==='w'?'w':'b'}catch(e){}
@@ -82,14 +82,18 @@ function vBoard(){
   const lead=anim==='full'?'最終比分':diff?(m.done?`差距 <b class="num">${fmt(Math.abs(diff))}</b> 分`:`<b>${diff>0?'Black':'White'}</b> 領先 <b class="num">${fmt(Math.abs(diff))}</b> 分`):(m.done?'同分':'目前同分');
   const tv=tView(mid),started=tget(tkOf(mid)).st!=='ready';
   const focus=started&&!(m.done&&show&&!anim);
+  if(prevFocus!==undefined&&prevFocus!==focus&&!trUntil&&performance.now()>2500&&!matchMedia('(prefers-reduced-motion: reduce)').matches){trKind=focus?'hide':'show';trUntil=Date.now()+950}
+  prevFocus=focus;
+  const tr=trUntil&&Date.now()<trUntil?'tr-'+trKind:'';
+  const leadCls=diff>0?'lb':diff<0?'lw':'';
   const midHtml=show?`<div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb" data-to="${r.b[k]}">${fmt(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw" data-to="${r.w[k]}">${fmt(r.w[k])}</b></div>`).join('')}`
     :`<div class="hidmsg"><b>${m.done?'分數已確認':'計分中'}</b><span>${m.done?'即將揭曉結果':'比分將於終場揭曉'}</span></div>`;
-  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''} ${focus?'focus':''}" data-s="${sty}">
+  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''} ${focus&&tr!=='tr-hide'?'focus':''} ${tr}" data-s="${sty}">
    <section class="hero">
     <div class="lhead"><div class="lh-l">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span></div>
-     <div class="clockbox"><span id="btimer" class="btimer num ${tv.cls}">${tv.txt}</span><small id="bsub">${tv.sub}</small></div>
+     <div class="clockbox ${tv.cls}" id="cbox"><span id="btimer" class="btimer num ${tv.cls}">${tv.txt}</span><div class="tprog"><i id="tprog"></i></div><small id="bsub">${tv.sub}</small></div>
      <div class="lh-r"><span class="verdict">${verdict}</span></div></div>
-    <div class="duel ${diff>0?'lb':diff<0?'lw':''} ${show?'':'hide'}">${pan('b')}
+    <div class="duel ${anim==='full'?'':leadCls} ${show?'':'hide'}" data-lead="${leadCls}">${pan('b')}
      <div class="mid">${midHtml}</div>
      ${pan('w')}</div>
    </section>
@@ -232,7 +236,7 @@ function render(){
   if(R.v==='setup'&&document.activeElement&&document.activeElement.matches('#app input,#app textarea'))return;
   $('nav').innerHTML=nav(R.v);
   document.body.dataset.v=R.v;
-  if(R.v==='board'&&animUntil&&Date.now()<animUntil){$('nav').innerHTML=nav(R.v);return}
+  if(R.v==='board'&&((animUntil&&Date.now()<animUntil)||(trUntil&&Date.now()<trUntil))){$('nav').innerHTML=nav(R.v);return}
   VIS=R.v==='board';
   try{app.innerHTML=R.v==='board'?vBoard():R.v==='setup'?vSetup():R.v==='stats'?vStats():R.v==='match'?vMatch(R.mid):vRef()}finally{VIS=false;HOLD=null}
 }

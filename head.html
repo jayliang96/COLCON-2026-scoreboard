@@ -237,8 +237,31 @@ body.ctl-on .ctl{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .tbar .clock{margin:0;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tbar .startb{width:112px;min-height:44px}.tbar .startb:disabled{background:var(--line);color:var(--mut);opacity:1}
 /* board focus: lower band hidden from kick-off until the result is out */
-@media(min-width:961px){.board.focus{grid-template-rows:minmax(0,1fr)}.board.focus .big{font-size:clamp(90px,min(15vw,32vh),340px)}}
+/* board focus: lower band hidden from kick-off until the result is out; transitions eased in and out */
 .board.focus .lower{display:none}
+@media(min-width:961px){
+ .board.focus{grid-template-rows:minmax(0,1.9fr) minmax(0,0fr);row-gap:0}
+ .pan{container-type:size}
+ .board .big,.board[data-s=e] .big{font-size:clamp(64px,min(46cqh,62cqw),400px)}
+ .board.tr-hide{animation:rowsHide .9s cubic-bezier(.65,0,.35,1) both}
+ .board.tr-show{animation:rowsShow .9s cubic-bezier(.65,0,.35,1) both}
+ .board.focus .btimer{font-size:clamp(64px,min(7vw,12.5vh),150px)}
+ .board.tr-hide .btimer{animation:tGrow .9s cubic-bezier(.65,0,.35,1) both}
+ .board.tr-show .btimer{animation:tGrow .9s cubic-bezier(.65,0,.35,1) reverse both}
+ .board.focus .tprog,.board.tr-hide .tprog{display:block}
+}
+@keyframes rowsHide{from{grid-template-rows:minmax(0,1.9fr) minmax(0,1fr);row-gap:clamp(10px,2vh,28px)}to{grid-template-rows:minmax(0,1.9fr) minmax(0,0fr);row-gap:0}}
+@keyframes rowsShow{from{grid-template-rows:minmax(0,1.9fr) minmax(0,0fr);row-gap:0}to{grid-template-rows:minmax(0,1.9fr) minmax(0,1fr);row-gap:clamp(10px,2vh,28px)}}
+@keyframes tGrow{from{font-size:clamp(40px,min(4.6vw,7.4vh),84px)}to{font-size:clamp(64px,min(7vw,12.5vh),150px)}}
+@keyframes lowerOut{to{opacity:0;transform:translateY(48px)}}
+@keyframes lowerIn{from{opacity:0;transform:translateY(48px)}}
+.board.tr-hide .lower{animation:lowerOut .5s cubic-bezier(.4,0,1,1) both}
+.board.tr-show .lower{animation:lowerIn .65s .25s cubic-bezier(0,0,.2,1) both}
+/* match-time progress under the clock */
+.tprog{display:none;width:min(34vw,520px);height:6px;margin-top:8px;border-radius:99px;background:var(--bl);overflow:hidden}
+.tprog i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .1s linear}
+.clockbox.warn .tprog i{background:#d99a00}.clockbox.crit .tprog i,.clockbox.pause .tprog i{background:#e5372a}
+.mid{transition:background-color .6s cubic-bezier(.65,0,.35,1),color .6s}
 /* phone clock */
 .clock{margin-left:auto;font-size:20px;font-weight:700;color:var(--ink)}
 .clock.warn{color:#c98a00}.clock.crit,.clock.pause{color:var(--red)}.clock.ready,.clock.end{color:var(--mut);font-size:16px}
