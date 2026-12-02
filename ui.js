@@ -1,6 +1,7 @@
-let sty='a',selT=null,sortK='mu',sortD=-1,bt='auto',db=null,ro=false,edC='b',protOpen=false,resetAsk=false,syncS=['busy','連線中…'];
+let lay='1',sty='a',selT=null,sortK='mu',sortD=-1,bt='auto',db=null,ro=false,edC='b',protOpen=false,resetAsk=false,syncS=['busy','連線中…'];
 const undo=[],pend={},saving={},tmr={};
 try{bt=['light','dark'].includes(localStorage.getItem('colcon-bt'))?localStorage.getItem('colcon-bt'):'auto'}catch(e){}
+try{const l=localStorage.getItem('colcon-lay');if(['1','2','3'].includes(l))lay=l}catch(e){}
 try{const s=localStorage.getItem('colcon-style');if(['a','b','c','d','e'].includes(s))sty=s}catch(e){}
 try{edC=localStorage.getItem('colcon-c')==='w'?'w':'b'}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -57,7 +58,7 @@ function editSide(mid,fn){
 function nav(v){
   const L=[['board','看板'],['ref','計分'],['stats','分析'],['setup','設定']];
   return `<b class="brand"><img src="logo.png" alt="COLCON"><span class="num">2026</span></b>${L.map(([h,t])=>`<a href="#${h}" class="${v===h||(v==='match'&&h==='ref')?'on':''}">${t}</a>`).join('')}
-  ${v==='board'?`<span class="stsw">${[['a','A 精修'],['b','B 轉播'],['c','C 藍圖'],['d','D 木紋'],['e','E 簡報']].map(([k,l])=>`<button class="${sty===k?'on':''}" data-act="sty" data-k="${k}">${l}</button>`).join('')}</span><button class="fsb" data-act="bt">${{auto:'自動',light:'淺色',dark:'深色'}[bt]}</button><button class="fsb" data-act="fs">全螢幕</button>`:''}
+  ${v==='board'?`<span class="stsw">${[['a','A 精修'],['b','B 轉播'],['c','C 藍圖'],['d','D 木紋'],['e','E 簡報']].map(([k,l])=>`<button class="${sty===k?'on':''}" data-act="sty" data-k="${k}">${l}</button>`).join('')}</span>${sty==='e'?`<span class="stsw">${[['1','卡片'],['2','整條'],['3','單面板']].map(([k,l])=>`<button class="${lay===k?'on':''}" data-act="lay" data-k="${k}">${l}</button>`).join('')}</span>`:''}<button class="fsb" data-act="bt">${{auto:'自動',light:'淺色',dark:'深色'}[bt]}</button><button class="fsb" data-act="fs">全螢幕</button>`:''}
   <span id="sync" class="sync ${syncS[0]}"><i></i><span>${esc(syncS[1])}</span></span>`;
 }
 const BRK=[['Stair','stair'],['Tower','tower'],['Ramp','ramp'],['Parking','park'],['犯規加分','foul'],['保護分','prot']];
@@ -69,11 +70,11 @@ function vBoard(){
   const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'}"><div class="sd">${c==='b'?'Black':'White'}${crown(c)}</div><div class="tn">${esc(label(mid,c))}</div><div class="big num">${fmt(r[c].total)}</div></div>`;
   const verdict=m.done?(r.winner?`${esc(label(mid,r.winner))} 獲勝 · ${r.reason}`:r.reason):(r.replay?'目前同分':'');
   const ko=!isPre(mid)||SCHED.slice(0,12).every(x=>(S.meta[x[0]]||{}).done);
-  const next=SCHED.filter(x=>x[0]!==mid&&!(S.meta[x[0]]||{}).done&&NO(x[0])>NO(mid)).slice(0,3);
+  const next=SCHED.filter(x=>x[0]!==mid&&!(S.meta[x[0]]||{}).done&&NO(x[0])>NO(mid)).slice(0,sty==='e'?2:3);
   const mx=Math.max(1,...BRK.flatMap(([,k])=>[r.b[k],r.w[k]]));
   const diff=r.b.total-r.w.total;
-  const lead=diff?`<b>${diff>0?'Black':'White'}</b> 領先 <b class="num">${fmt(Math.abs(diff))}</b> 分`:'目前同分';
-  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''}" data-s="${sty}">
+  const lead=diff?(m.done?`差距 <b class="num">${fmt(Math.abs(diff))}</b> 分`:`<b>${diff>0?'Black':'White'}</b> 領先 <b class="num">${fmt(Math.abs(diff))}</b> 分`):(m.done?'同分':'目前同分');
+  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''}" data-s="${sty}" data-l="${lay}">
    <section class="hero">
     <div class="lhead">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span><span class="verdict">${verdict}</span></div>
     <div class="duel ${diff>0?'lb':diff<0?'lw':''}">${pan('b')}
@@ -92,7 +93,7 @@ function bm(mid){
 }
 function stdT(g){
   const s=standings(g);
-  return `<section class="card"><h2 data-k="Group ${g}">${g} 組積分${s.complete?' · 已完賽':''}</h2><table class="std"><thead><tr><th class="t">#</th><th class="t">隊伍</th><th>勝和負</th><th>積分</th><th>平均分</th></tr></thead><tbody>${s.rows.map((x,i)=>`<tr class="${i<2?'q':''}"><td class="t"><span class="rk num">${i+1}</span></td><td class="t"><span class="tnm" title="${esc(tdisp(x.id))}">${esc(tdisp(x.id))}</span></td><td class="num">${x.W}-${x.D}-${x.L}</td><td class="num pts">${x.p}</td><td class="num">${x.vn?(x.avg/2).toFixed(2):'—'}</td></tr>`).join('')}</tbody></table></section>`;
+  return `<section class="card"><h2 data-k="Group ${g}">${g} 組積分${s.complete?' · 已完賽':''}</h2><table class="std"><thead><tr><th class="t">#</th><th class="t">隊伍</th><th>勝和負</th><th>積分</th><th>平均分</th></tr></thead><tbody>${s.rows.map((x,i)=>`<tr class="${i<2?'q':''}"><td class="t"><span class="rk num">${i+1}</span></td><td class="t"><span class="tnm" title="${esc(tdisp(x.id))}">${esc(tdisp(x.id))}</span></td><td class="num">${x.W}-${x.D}-${x.L}</td><td class="num pts">${x.p}</td><td class="num">${x.vn?(x.avg/2).toFixed(1):'—'}</td></tr>`).join('')}</tbody></table></section>`;
 }
 function vRef(){
   const item=row=>{const id=row[0],m=S.meta[id]||{},r=result(id),st=m.done?'done':m.st?'live':'';
@@ -215,6 +216,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const d=b.dataset,act=d.act,R=route();
   if(act==='side'){edC=d.c;try{localStorage.setItem('colcon-c',edC)}catch(x){}render();return}
+  if(act==='lay'){lay=d.k;try{localStorage.setItem('colcon-lay',lay)}catch(x){}render();return}
   if(act==='sty'){sty=d.k;try{localStorage.setItem('colcon-style',sty)}catch(x){}render();return}
   if(act==='bt'){bt={auto:'light',light:'dark',dark:'auto'}[bt];try{localStorage.setItem('colcon-bt',bt)}catch(x){}render();return}
   if(act==='sel'){selT=d.t;render();if(e.target.closest('.ovl,.at'))document.querySelector('.det')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
