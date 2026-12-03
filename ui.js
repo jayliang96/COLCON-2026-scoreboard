@@ -82,7 +82,7 @@ function liveMid(){return S.live.m&&rowOf(S.live.m)?S.live.m:(SCHED.find(r=>!(S.
 function vBoard(){
   const mid=liveMid(),row=rowOf(mid),m=S.meta[mid]||{},reveal=S.cfg.mode==='reveal';
   VIS=false;const r=result(mid);VIS=true;
-  const show=!reveal||(m.done&&m.rv);                       // may the audience see the numbers?
+  const show=!reveal||(m.done&&(m.rv||!m.hold));                       // may the audience see the numbers?
   const vis=m.done&&show?'done':show?'live':'hid';
   const prev=seenVis[mid];seenVis[mid]=vis;
   if(prev&&prev!=='done'&&vis==='done'&&!animUntil){animKind=prev==='hid'?'full':'short';animMid=mid;animUntil=Date.now()+(animKind==='full'?7600:2600);setTimeout(()=>playReveal(animKind),30)}
@@ -132,7 +132,7 @@ function ctlBar(mid){
    <button data-act="tgo" class="${run?'':'pri'}">${run?'❚❚ 暫停':t.st==='pause'?'▶ 繼續':'▶ 開始'}<kbd>Space</kbd></button>
    <button data-act="tadj" data-d="-1000">−1 秒<kbd>←</kbd></button><button data-act="tadj" data-d="1000">+1 秒<kbd>→</kbd></button>
    <button data-act="treset" class="${resetArm&&Date.now()-resetArm<2500?'warn':''}">${resetArm&&Date.now()-resetArm<2500?'再按一次重設':'重設'}<kbd>R</kbd></button>
-   <button data-act="reveal" ${reveal&&m.done&&!m.rv?'class="pri"':'disabled'}>揭曉<kbd>Enter</kbd></button>
+   <button data-act="reveal" ${reveal&&m.done&&m.hold&&!m.rv?'class="pri"':'disabled'}>揭曉<kbd>Enter</kbd></button>
    <span class="ctl-m">比分：<button data-act="mode" data-k="live" class="${reveal?'':'on'}">即時</button><button data-act="mode" data-k="reveal" class="${reveal?'on':''}">終場揭曉</button></span></div>`;
 }
 function bm(mid){
@@ -302,7 +302,7 @@ document.addEventListener('click',async e=>{
     case 'out':if(m.done){flash('請先取消確認');break}setMeta(mid,{o:d.o,st:1});break;
     case 'rep':if(m.done){flash('請先取消確認');break}setMeta(mid,{rep:d.v==='1'});break;
     case 'lot':if(m.done){flash('請先取消確認');break}setMeta(mid,{lot:d.c});break;
-    case 'done':setMeta(mid,m.done?{done:false,rv:0}:{done:true,st:1});flash(m.done?'已重新開放修改':'已確認終場');break;
+    case 'done':setMeta(mid,m.done?{done:false,rv:0,hold:0}:{done:true,st:1,hold:S.cfg.mode==='reveal'?1:0});flash(m.done?'已重新開放修改':'已確認終場');break;
     case 'live':setLive(mid);break;
     case 'tpause':tPause(mid,'主裁判');flash('已暫停：由計時台按空白鍵繼續');render();break;
     case 'mt':{const tk=tkOf(mid),el=elapsed(tk);if(+d.d>0&&tget(tk).st==='run'&&el>=DUR-20000&&el<DUR&&Date.now()-mtForce>3000){mtForce=Date.now();flash('剩不到 20 秒，規則不允許申請維修；仍要記錄請再按一次');break}editSide(mid,a=>{a.mt=Math.max(0,(a.mt||0)+ +d.d)});break}
@@ -343,7 +343,7 @@ function boardKey(act,d){
   if(act==='tgo'){const t=tget(tkOf(mid));if(t.st==='run'&&elapsed(tkOf(mid))<DUR)tPause(mid,'計時台');else if(elapsed(tkOf(mid))<DUR)tStart(mid)}
   else if(act==='tadj')tAdj(mid,+d.d);
   else if(act==='treset'){if(resetArm&&Date.now()-resetArm<2500){resetArm=0;tReset(mid);flash('計時已重設')}else{resetArm=Date.now();setTimeout(render,2600)}}
-  else if(act==='reveal'){if(S.cfg.mode==='reveal'&&m.done&&!m.rv)setMeta(mid,{rv:Date.now()})}
+  else if(act==='reveal'){if(S.cfg.mode==='reveal'&&m.done&&m.hold&&!m.rv)setMeta(mid,{rv:Date.now()})}
   render();
 }
 document.addEventListener('keydown',e=>{

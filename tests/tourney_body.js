@@ -86,7 +86,9 @@ play('m01',b,w);r=result('m01');ok(r.winner==='w'&&r.reason==='Stair 比序','st
 
 // 7. reveal mode: an unrevealed result is invisible to the audience board only
 reset();S.cfg.mode='reveal';
-play('m01',pts(5),pts(0));
+play('m02',pts(5),pts(0));                       // confirmed earlier in live mode (no hold)
+VIS=true;ok(result('m02').done,'result confirmed in live mode stays visible after switching to reveal');VIS=false;
+play('m01',pts(5),pts(0),{hold:1});
 VIS=true;ok(!result('m01').done&&standings('A').rows.every(r=>r.p===0),'hidden on board before reveal');
 VIS=false;ok(result('m01').done,'visible to referees');
 S.meta.m01.rv=1;VIS=true;ok(result('m01').done,'visible after reveal');

@@ -33,7 +33,8 @@ function result(mid){
   const m=S.meta[mid]||{},pre=isPre(mid),rep=!!m.rep&&!pre;
   const A=side(sk(mid,rep,'b')),B=side(sk(mid,rep,'w'));
   const b=calc(A,B),w=calc(B,A),o=m.o||'n';
-  const hid=VIS&&((S.cfg.mode==='reveal'&&m.done&&!m.rv)||HOLD===mid);   // HOLD: standings wait until the reveal animation ends
+  // hidden only if it was confirmed in reveal mode and not yet revealed (hold), or during its reveal animation
+  const hid=VIS&&((S.cfg.mode==='reveal'&&m.done&&m.hold&&!m.rv)||HOLD===mid);   // HOLD: standings wait until the reveal animation ends
   const r={b,w,done:!!m.done&&!hid,hid,o,pre,rep,winner:null,draw:false,replay:false,reason:'',valid:pre&&o==='n'};
   if(o==='b'){r.winner='w';r.reason='Black 判負'}
   else if(o==='w'){r.winner='b';r.reason='White 判負'}
