@@ -90,7 +90,7 @@ function vBoard(){
   HOLD=anim==='full'?mid:null;
   const tag=m.done&&show?'<span class="tag end">終場</span>':m.st?'<span class="tag">進行中</span>':'<span class="tag next">即將開始</span>';
   const win=m.done&&show?r.winner:null;
-  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'} ${win?(win===c?'win':'lose'):''}"><div class="sd">${c==='b'?'Black':'White'}${win===c?'<span class="wtag">WINNER</span>':''}</div><div class="tn"><span class="tnt">${esc(label(mid,c))}</span></div><div class="big num ${show?'':'hidn'}" data-n="${show?bigN(r[c].total):1}" data-to="${r[c].total}">${anim==='full'?'0':show?fmtD(r[c].total):'–'}</div></div>`;
+  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'} ${win?(win===c?'win':'lose'):''}"><div class="sd">${c==='b'?'Black':'White'}${win===c?'<span class="wtag">WINNER</span>':''}</div><div class="tn"><span class="tnt">${lblH(mid,c)}</span></div><div class="big num ${show?'':'hidn'}" data-n="${show?bigN(r[c].total):1}" data-to="${r[c].total}">${anim==='full'?'0':show?fmtD(r[c].total):'–'}</div></div>`;
   const verdict=m.done&&show?(r.winner?`${esc(label(mid,r.winner))} 獲勝 · ${r.reason}`:r.reason):(show&&r.replay?'目前同分':'');
   const ko=!isPre(mid)||SCHED.slice(0,12).every(x=>result(x[0]).done);
   const next=SCHED.filter(x=>x[0]!==mid&&!(S.meta[x[0]]||{}).done&&NO(x[0])>NO(mid)).slice(0,3);
@@ -125,6 +125,8 @@ function vBoard(){
    </div>
    ${ctlBar(mid)}</div>`;
 }
+// team label for the score panels: id and name in separate spans so reveal mode can stack them
+function lblH(mid,c){const t=teamOf(mid,c);if(!t)return esc(label(mid,c));const n=(S.cfg.teams||{})[t];return `<span class="tid">${t}</span>${n?` <span class="tnm2">${esc(n)}</span>`:''}`}
 function ctlBar(mid){
   const t=tget(tkOf(mid)),m=S.meta[mid]||{},reveal=S.cfg.mode==='reveal',el=elapsed(tkOf(mid));
   const run=t.st==='run'&&el<DUR;

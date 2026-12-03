@@ -257,7 +257,9 @@ body.ctl-on .ctl{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
  .board.tbig .tprog{width:min(46vw,760px);height:8px}
  /* reveal mode, in play: team names move to the dead centre of their panel */
  .board.nmc .pan .tn{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 8%;overflow:visible;-webkit-line-clamp:unset}
- .board.nmc .pan .tnt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(28px,min(3.4vw,6vh),64px);line-height:1.2}
+ .board.nmc .pan .tnt{display:flex;flex-direction:column;align-items:center;gap:.15em;overflow:visible;font-size:clamp(28px,min(3.4vw,6vh),64px);line-height:1.2}
+ .board.nmc .pan .tid{display:block;font-family:"Barlow Condensed","Oswald",sans-serif;font-style:italic;font-weight:800;font-size:2.2em;line-height:.95;letter-spacing:.01em}
+ .board.nmc .pan .tnm2{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
  .board.nmc .pan .big{visibility:hidden}
  .tnt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transform-origin:top left}
 }
@@ -768,7 +770,7 @@ function vBoard(){
   HOLD=anim==='full'?mid:null;
   const tag=m.done&&show?'<span class="tag end">終場</span>':m.st?'<span class="tag">進行中</span>':'<span class="tag next">即將開始</span>';
   const win=m.done&&show?r.winner:null;
-  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'} ${win?(win===c?'win':'lose'):''}"><div class="sd">${c==='b'?'Black':'White'}${win===c?'<span class="wtag">WINNER</span>':''}</div><div class="tn"><span class="tnt">${esc(label(mid,c))}</span></div><div class="big num ${show?'':'hidn'}" data-n="${show?bigN(r[c].total):1}" data-to="${r[c].total}">${anim==='full'?'0':show?fmtD(r[c].total):'–'}</div></div>`;
+  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'} ${win?(win===c?'win':'lose'):''}"><div class="sd">${c==='b'?'Black':'White'}${win===c?'<span class="wtag">WINNER</span>':''}</div><div class="tn"><span class="tnt">${lblH(mid,c)}</span></div><div class="big num ${show?'':'hidn'}" data-n="${show?bigN(r[c].total):1}" data-to="${r[c].total}">${anim==='full'?'0':show?fmtD(r[c].total):'–'}</div></div>`;
   const verdict=m.done&&show?(r.winner?`${esc(label(mid,r.winner))} 獲勝 · ${r.reason}`:r.reason):(show&&r.replay?'目前同分':'');
   const ko=!isPre(mid)||SCHED.slice(0,12).every(x=>result(x[0]).done);
   const next=SCHED.filter(x=>x[0]!==mid&&!(S.meta[x[0]]||{}).done&&NO(x[0])>NO(mid)).slice(0,3);
@@ -803,6 +805,8 @@ function vBoard(){
    </div>
    ${ctlBar(mid)}</div>`;
 }
+// team label for the score panels: id and name in separate spans so reveal mode can stack them
+function lblH(mid,c){const t=teamOf(mid,c);if(!t)return esc(label(mid,c));const n=(S.cfg.teams||{})[t];return `<span class="tid">${t}</span>${n?` <span class="tnm2">${esc(n)}</span>`:''}`}
 function ctlBar(mid){
   const t=tget(tkOf(mid)),m=S.meta[mid]||{},reveal=S.cfg.mode==='reveal',el=elapsed(tkOf(mid));
   const run=t.st==='run'&&el<DUR;
