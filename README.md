@@ -23,6 +23,7 @@ DIT Robotics 新生專題競賽 COLCON 2026 的計分系統：投影看板、裁
 ```sh
 python3 tests/oracle_test.py     # 計分與規則書的獨立實作交叉比對
 node tests/run_tourney.js        # 積分、比序、棄權、淘汰賽、揭曉模式
+node tests/qual_test.js          # 出線形勢：隨機補完剩餘預賽，檢查「出線／淘汰」判斷
 python3 tests/e2e.py             # 多裝置端對端（需要 Playwright）
 python3 tests/fuzz.py            # 隨機連點 + 網路中斷壓力測試
 python3 tests/sweep.py           # 所有頁面 × 螢幕尺寸的錯誤與版面檢查
