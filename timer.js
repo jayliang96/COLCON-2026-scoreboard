@@ -119,8 +119,8 @@ function playReveal(kind){
   const t0=performance.now();
   if(kind==='full'){
     root.querySelectorAll('.br2').forEach((row,i)=>{const at=t0+600+i*450;row.querySelectorAll('.num').forEach(n=>countUp(n,+n.dataset.to,at,400));if(soundOn)setTimeout(SFX.tick,600+i*450)});
-    root.querySelectorAll('.big').forEach(n=>countUp(n,+n.dataset.to,t0+3500,1500));
-    if(soundOn)setTimeout(SFX.fanfare,5300);
-    setTimeout(()=>{const d=document.querySelector('.board .duel');if(d&&d.dataset.lead)d.classList.add(d.dataset.lead)},5200);
+    root.querySelectorAll('.big').forEach(n=>countUp(n,+n.dataset.to,t0+3500,3200));
+    if(soundOn)setTimeout(SFX.fanfare,7100);
+    setTimeout(()=>{const d=document.querySelector('.board .duel');if(d&&d.dataset.lead)d.classList.add(d.dataset.lead)},7000);
   }else if(soundOn)SFX.fanfare();
 }
