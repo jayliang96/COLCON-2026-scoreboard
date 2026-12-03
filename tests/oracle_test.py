@@ -44,7 +44,9 @@ for i in range(0, 300, 3):
     cases[i] = (cases[i][0], json.loads(json.dumps(cases[i][0])))
 json.dump(cases, open("/tmp/cases.json", "w"))
 
-js = open("/home/claude/score/logic.js").read() + r"""
+import os
+LOGIC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "logic.js")
+js = open(LOGIC).read() + r"""
 const cases=require('/tmp/cases.json');const out=[];
 for(const [A,B] of cases){S.sides={'m01-b':A,'m01-w':B};S.meta={m01:{done:1}};const r=result('m01');
   out.push({b:r.b,w:r.w,winner:r.winner,draw:r.draw,reason:r.reason})}

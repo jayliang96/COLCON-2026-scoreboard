@@ -82,15 +82,15 @@ function liveMid(){return S.live.m&&rowOf(S.live.m)?S.live.m:(SCHED.find(r=>!(S.
 function vBoard(){
   const mid=liveMid(),row=rowOf(mid),m=S.meta[mid]||{},reveal=S.cfg.mode==='reveal';
   VIS=false;const r=result(mid);VIS=true;
-  const show=!reveal||(m.done&&m.rv);                       // may the audience see the numbers?
+  const show=!reveal||(m.done&&(m.rv||!m.hold));                       // may the audience see the numbers?
   const vis=m.done&&show?'done':show?'live':'hid';
   const prev=seenVis[mid];seenVis[mid]=vis;
-  if(prev&&prev!=='done'&&vis==='done'&&!animUntil){animKind=prev==='hid'?'full':'short';animMid=mid;animUntil=Date.now()+(animKind==='full'?7600:2600);setTimeout(()=>playReveal(animKind),30)}
+  if(prev&&prev!=='done'&&vis==='done'&&!animUntil){animKind=prev==='hid'?'full':'short';animMid=mid;animUntil=Date.now()+(animKind==='full'?9400:2600);setTimeout(()=>playReveal(animKind),30)}
   const anim=animUntil&&animMid===mid?animKind:null;
   HOLD=anim==='full'?mid:null;
   const tag=m.done&&show?'<span class="tag end">終場</span>':m.st?'<span class="tag">進行中</span>':'<span class="tag next">即將開始</span>';
   const win=m.done&&show?r.winner:null;
-  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'} ${win?(win===c?'win':'lose'):''}"><div class="sd">${c==='b'?'Black':'White'}${win===c?'<span class="wtag">WINNER</span>':''}</div><div class="tn"><span class="tnt">${esc(label(mid,c))}</span></div><div class="big num ${show?'':'hidn'}" data-n="${show?bigN(r[c].total):1}" data-to="${r[c].total}">${show?fmtD(r[c].total):'–'}</div></div>`;
+  const pan=c=>`<div class="pan ${c==='b'?'blk':'wht'} ${win?(win===c?'win':'lose'):''}"><div class="sd">${c==='b'?'Black':'White'}${win===c?'<span class="wtag">WINNER</span>':''}</div><div class="tn"><span class="tnt">${lblH(mid,c)}</span></div><div class="big num ${show?'':'hidn'}" data-n="${show?bigN(r[c].total):1}" data-to="${r[c].total}">${anim==='full'?'0':show?fmtD(r[c].total):'–'}</div></div>`;
   const verdict=m.done&&show?(r.winner?`${esc(label(mid,r.winner))} 獲勝 · ${r.reason}`:r.reason):(show&&r.replay?'目前同分':'');
   const ko=!isPre(mid)||SCHED.slice(0,12).every(x=>result(x[0]).done);
   const next=SCHED.filter(x=>x[0]!==mid&&!(S.meta[x[0]]||{}).done&&NO(x[0])>NO(mid)).slice(0,3);
@@ -107,10 +107,12 @@ function vBoard(){
   if(prevTb!==undefined&&prevTb!==tbig&&!tbUntil&&performance.now()>2500&&!matchMedia('(prefers-reduced-motion: reduce)').matches){tbKind=tbig?'grow':'shrink';tbUntil=Date.now()+950}
   prevTb=tbig;
   const tb=tbUntil&&Date.now()<tbUntil?'tb-'+tbKind:(tbig?'tbig':'');
+  const prem=tt0.st==='ready'&&!m.done&&r.b.total===0&&r.w.total===0;   // before kick-off: names only, centred
   const pw=tt0.st==='ready'?0:Math.min(1,Math.max(0,elapsed(tkOf(mid))/DUR))*100;
-  const midHtml=show?`<div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb" data-to="${r.b[k]}">${fmtD(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw" data-to="${r.w[k]}">${fmtD(r.w[k])}</b></div>`).join('')}`
+  const preMatch=tget(tkOf(mid)).st==='ready'&&!m.done&&r.b.total===0&&r.w.total===0;
+  const midHtml=preMatch?preHtml(mid):show?`<div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb" data-to="${r.b[k]}">${anim==='full'?'0':fmtD(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw" data-to="${r.w[k]}">${anim==='full'?'0':fmtD(r.w[k])}</b></div>`).join('')}`
     :`<div class="hidmsg"><b>${m.done?'分數已確認':'計分中'}</b><span>${m.done?'即將揭曉結果':'比分將於終場揭曉'}</span></div>`;
-  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''} ${focus&&tr!=='tr-hide'?'focus':''} ${tr} ${tb} ${tbig&&!show&&tb!=='tb-shrink'?'nmc':''}" data-s="${sty}">
+  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''} ${focus&&tr!=='tr-hide'?'focus':''} ${tr} ${tb} ${(tbig&&!show&&tb!=='tb-shrink')||(prem&&tb!=='tb-grow')?'nmc':''}" data-s="${sty}">
    <section class="hero">
     <div class="lhead"><div class="lh-l">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span></div>
      <div class="clockbox ${tv.cls}" id="cbox"><span id="btimer" class="btimer ${tv.cls}">${digits(tv.txt)}</span><div class="tprog"><i id="tprog" style="width:${pw}%"></i></div><small id="bsub">${tv.sub}</small></div>
@@ -120,24 +122,60 @@ function vBoard(){
      ${pan('w')}</div>
    </section>
    <div class="lower">
-    ${ko?`<section class="card wide"><h2 data-k="Knockout">淘汰賽</h2><div class="brkt">${['m13','m14','m15','m16'].map(bm).join('')}</div></section>`:stdT('A')+stdT('B')}
+    ${ko?`<section class="card wide"><h2 data-k="Knockout">淘汰賽</h2>${bracket()}</section>`:stdT('A')+stdT('B')}
     <section class="upn"><h2 class="uph" data-k="Up Next">接下來</h2>${next.length?`<ol>${next.map(x=>`<li><span class="num nt">#${NO(x[0])}</span><div><small>${STAGE[x[2]]} · ${x[1]}</small><div class="vs2"><span>${esc(label(x[0],'b'))}</span><i>vs</i><span>${esc(label(x[0],'w'))}</span></div></div></li>`).join('')}</ol>`:'<p class="mut">沒有後續場次</p>'}</section>
    </div>
    ${ctlBar(mid)}</div>`;
+}
+// team label for the score panels: id and name in separate spans so reveal mode can stack them
+function lblH(mid,c){const t=teamOf(mid,c);if(!t)return esc(label(mid,c));const n=(S.cfg.teams||{})[t];return `<span class="tid">${t}</span>${n?` <span class="tnm2">${esc(n)}</span>`:''}`}
+// pre-match comparison for the middle panel (only past, already public results)
+function preHtml(mid){
+  const row=rowOf(mid),tb=teamOf(mid,'b'),tw=teamOf(mid,'w'),g=row[2];
+  const ko={SF1:'勝者晉級冠軍賽 · 敗者打季軍賽',SF2:'勝者晉級冠軍賽 · 敗者打季軍賽',T3:'季軍賽',F:'冠軍賽 · 勝者奪冠'}[g];
+  const top=ko||`${STAGE[g]} · 第 ${Math.floor((NO(mid)-1)/4)+1} 輪`;
+  const A=Object.fromEntries(analysis().map(x=>[x.id,x]));
+  const sb=tb&&standings(tb[0]),sw=tw&&standings(tw[0]);
+  const st=t=>{const s=standings(t[0]),i=s.rows.findIndex(r=>r.id===t);return {rk:i+1,r:s.rows[i]}};
+  const xb=tb?A[tb]:null,xw=tw?A[tw]:null;
+  if(!tb||!tw||(!(xb&&xb.n)&&!(xw&&xw.n)))return `<div class="pre"><div class="pre-top">${esc(top)}</div><div class="vsbig">VS</div><div class="pre-sub">表定 ${row[1]} 開賽</div></div>`;
+  const B=st(tb),W=st(tw),num=(v,f)=>v==null?'—':f(v);
+  const rows=[
+    ['組內排名',`第 ${B.rk} 名`,`第 ${W.rk} 名`],
+    ['戰績',`${B.r.W}-${B.r.D}-${B.r.L}`,`${W.r.W}-${W.r.D}-${W.r.L}`],
+    ['平均得分',xb.n?xb.mu:null,xw.n?xw.mu:null,1],
+    ['Stair 平均',xb.n?xb.mu*xb.share.stair:null,xw.n?xw.mu*xw.share.stair:null,1],
+    ['Tower 平均',xb.n?xb.mu*xb.share.tower:null,xw.n?xw.mu*xw.share.tower:null,1],
+    ['Ramp 清空率',xb.n?xb.rr:null,xw.n?xw.rr:null,2],
+  ];
+  const main=x=>{if(!x||!x.n)return '—';const s=x.idx.stair??0,t=x.idx.tower??0;return s===0&&t===0?'—':t>=s?'Tower':'Stair'};
+  rows.push(['主攻方向',main(xb),main(xw)]);
+  const fmtV=(v,k)=>v==null?'—':k===2?Math.round(v*100)+'%':fmtD(v);
+  return `<div class="pre"><div class="pre-top">${esc(top)}</div>${rows.map(([l,b,w,k])=>{
+    if(!k)return `<div class="br2 txt"><span class="lb">${l}</span><b class="nb">${esc(b)}</b><b class="nw">${esc(w)}</b></div>`;
+    const m=Math.max(1e-9,b||0,w||0);
+    return `<div class="br2"><span class="lb">${l}</span><b class="num nb">${fmtV(b,k)}</b><div class="bb"><i style="width:${(b||0)/m*100}%"></i></div><div class="bw"><i style="width:${(w||0)/m*100}%"></i></div><b class="num nw">${fmtV(w,k)}</b></div>`}).join('')}</div>`;
 }
 function ctlBar(mid){
   const t=tget(tkOf(mid)),m=S.meta[mid]||{},reveal=S.cfg.mode==='reveal',el=elapsed(tkOf(mid));
   const run=t.st==='run'&&el<DUR;
   return `<div class="ctl" id="ctl"><span class="ctl-t">計時台 · 第 ${NO(mid)} 場</span>
    <button data-act="tgo" class="${run?'':'pri'}">${run?'❚❚ 暫停':t.st==='pause'?'▶ 繼續':'▶ 開始'}<kbd>Space</kbd></button>
-   <button data-act="tadj" data-d="-1000">−1 秒<kbd>←</kbd></button><button data-act="tadj" data-d="1000">+1 秒<kbd>→</kbd></button>
+   <button data-act="tadj" data-d="1000">+1 秒<kbd>←</kbd></button><button data-act="tadj" data-d="-1000">−1 秒<kbd>→</kbd></button>
    <button data-act="treset" class="${resetArm&&Date.now()-resetArm<2500?'warn':''}">${resetArm&&Date.now()-resetArm<2500?'再按一次重設':'重設'}<kbd>R</kbd></button>
-   <button data-act="reveal" ${reveal&&m.done&&!m.rv?'class="pri"':'disabled'}>揭曉<kbd>Enter</kbd></button>
+   <button data-act="reveal" ${reveal&&m.done&&m.hold&&!m.rv?'class="pri"':'disabled'}>揭曉<kbd>Enter</kbd></button>
    <span class="ctl-m">比分：<button data-act="mode" data-k="live" class="${reveal?'':'on'}">即時</button><button data-act="mode" data-k="reveal" class="${reveal?'on':''}">終場揭曉</button></span></div>`;
+}
+// knockout bracket: semis → final, with the 3rd-place match set apart on the right
+function bracket(){
+  const d=x=>result(x).done,on=c=>c?' on':'';
+  return `<div class="brk2"><div class="bc sf">${bm('m13')}${bm('m14')}</div>
+   <div class="bj"><span class="u${on(d('m13'))}"></span><span class="d${on(d('m14'))}"></span><span class="h${on(d('m13')&&d('m14'))}"></span></div>
+   <div class="bc fn">${bm('m16')}</div><div class="bc t3">${bm('m15')}</div></div>`;
 }
 function bm(mid){
   const row=rowOf(mid),r=result(mid),m=S.meta[mid]||{};
-  const line=c=>`<div class="r ${m.done&&r.winner===c?'win':''}"><span>${esc(label(mid,c))}</span><b class="num">${m.st||m.done?fmt(r[c].total):''}</b></div>`;
+  const line=c=>`<div class="r ${m.done&&r.winner===c?'win':''}"><span>${esc(label(mid,c))}${mid==='m16'&&m.done&&r.winner===c?'<i class="champ">冠軍</i>':''}</span><b class="num">${m.st||m.done?fmt(r[c].total):''}</b></div>`;
   return `<div class="bm ${mid==='m16'?'final':''}"><h3>${STAGE[row[2]]}${r.rep?' · 重賽':''}</h3>${line('b')}${line('w')}</div>`;
 }
 function stdT(g){
@@ -254,7 +292,13 @@ function vStats(){
    <li><b>穩定度</b>：各場自身得分的標準差，越小越穩。<b>對手比平常多／少拿</b>為負代表壓制了對手。</li>
    <li><b>⏱ 時間</b>：需在開賽時按「開始計時」，大多數輸入落在開賽 200 秒內才採計。</li></ul></section></div>`;
 }
+// never redraw while a finger/mouse is down: a redraw between press and release would swallow the tap
+let ptrDown=false,renderLater=false;
+document.addEventListener('pointerdown',()=>{ptrDown=true},true);
+const ptrUp=()=>{if(!ptrDown)return;ptrDown=false;if(renderLater){renderLater=false;setTimeout(render,0)}};
+document.addEventListener('pointerup',ptrUp,true);document.addEventListener('pointercancel',ptrUp,true);
 function render(){
+  if(ptrDown){renderLater=true;return}
   const R=route(),app=$('app');
   if(R.v==='setup'&&document.activeElement&&document.activeElement.matches('#app input,#app textarea'))return;
   $('nav').innerHTML=nav(R.v);
@@ -302,7 +346,7 @@ document.addEventListener('click',async e=>{
     case 'out':if(m.done){flash('請先取消確認');break}setMeta(mid,{o:d.o,st:1});break;
     case 'rep':if(m.done){flash('請先取消確認');break}setMeta(mid,{rep:d.v==='1'});break;
     case 'lot':if(m.done){flash('請先取消確認');break}setMeta(mid,{lot:d.c});break;
-    case 'done':setMeta(mid,m.done?{done:false,rv:0}:{done:true,st:1});flash(m.done?'已重新開放修改':'已確認終場');break;
+    case 'done':setMeta(mid,m.done?{done:false,rv:0,hold:0}:{done:true,st:1,hold:S.cfg.mode==='reveal'?1:0});flash(m.done?'已重新開放修改':'已確認終場');break;
     case 'live':setLive(mid);break;
     case 'tpause':tPause(mid,'主裁判');flash('已暫停：由計時台按空白鍵繼續');render();break;
     case 'mt':{const tk=tkOf(mid),el=elapsed(tk);if(+d.d>0&&tget(tk).st==='run'&&el>=DUR-20000&&el<DUR&&Date.now()-mtForce>3000){mtForce=Date.now();flash('剩不到 20 秒，規則不允許申請維修；仍要記錄請再按一次');break}editSide(mid,a=>{a.mt=Math.max(0,(a.mt||0)+ +d.d)});break}
@@ -343,12 +387,12 @@ function boardKey(act,d){
   if(act==='tgo'){const t=tget(tkOf(mid));if(t.st==='run'&&elapsed(tkOf(mid))<DUR)tPause(mid,'計時台');else if(elapsed(tkOf(mid))<DUR)tStart(mid)}
   else if(act==='tadj')tAdj(mid,+d.d);
   else if(act==='treset'){if(resetArm&&Date.now()-resetArm<2500){resetArm=0;tReset(mid);flash('計時已重設')}else{resetArm=Date.now();setTimeout(render,2600)}}
-  else if(act==='reveal'){if(S.cfg.mode==='reveal'&&m.done&&!m.rv)setMeta(mid,{rv:Date.now()})}
+  else if(act==='reveal'){if(S.cfg.mode==='reveal'&&m.done&&m.hold&&!m.rv)setMeta(mid,{rv:Date.now()})}
   render();
 }
 document.addEventListener('keydown',e=>{
   if(route().v!=='board'||e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
-  const k=e.key,map={' ':['tgo'],ArrowLeft:['tadj',{d:-1000}],ArrowRight:['tadj',{d:1000}],r:['treset'],R:['treset'],Enter:['reveal']}[k];
+  const k=e.key,map={' ':['tgo'],ArrowLeft:['tadj',{d:1000}],ArrowRight:['tadj',{d:-1000}],r:['treset'],R:['treset'],Enter:['reveal']}[k];
   if(!map)return;e.preventDefault();if(ro){flash('沒有寫入權限');return}boardKey(map[0],map[1]||{});
 });
 document.addEventListener('mousemove',()=>{if(route().v!=='board')return;document.body.classList.add('ctl-on');clearTimeout(ctlT);ctlT=setTimeout(()=>document.body.classList.remove('ctl-on'),2800)});

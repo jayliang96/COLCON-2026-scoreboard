@@ -2,8 +2,10 @@
 import asyncio, json, sys, time
 from playwright.async_api import async_playwright
 
-ROOT = "/home/claude/score"
-MOCK = open("/home/claude/qa/mock.js").read()
+import os
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+MOCK = open(os.path.join(HERE, "mock.js")).read()
 results = []
 def check(cond, name, info=""):
     results.append((bool(cond), name, info))
@@ -35,7 +37,7 @@ async def db(pg):
 
 async def main():
     async with async_playwright() as p:
-        br = await p.chromium.launch(executable_path="/usr/bin/google-chrome")
+        br = await p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
         ctx = await br.new_context()
         await ctx.route("http://colcon.test/**", serve)
         await ctx.route("https://fonts.googleapis.com/**", lambda r: r.fulfill(status=200, body="", content_type="text/css"))

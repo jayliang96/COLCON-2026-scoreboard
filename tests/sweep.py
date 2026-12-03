@@ -1,9 +1,9 @@
 import asyncio,json,sys
 from playwright.async_api import async_playwright
-exec(open('/home/claude/qa/e2e.py').read().split('async def main')[0])
+import os; exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'e2e.py')).read().split('async def main')[0])
 async def main():
   async with async_playwright() as p:
-    br=await p.chromium.launch(executable_path="/usr/bin/google-chrome");ctx=await br.new_context()
+    br=await p.chromium.launch(executable_path=os.environ.get("CHROME") or None);ctx=await br.new_context()
     await ctx.route("http://colcon.test/**",serve);await ctx.route("https://fonts.googleapis.com/**",lambda r:r.fulfill(status=200,body="",content_type="text/css"))
     errs=[];bad=[]
     for w,h in [(390,844),(768,1024),(1280,720),(1920,1080)]:
