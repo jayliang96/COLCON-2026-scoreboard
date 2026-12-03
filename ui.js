@@ -107,10 +107,11 @@ function vBoard(){
   if(prevTb!==undefined&&prevTb!==tbig&&!tbUntil&&performance.now()>2500&&!matchMedia('(prefers-reduced-motion: reduce)').matches){tbKind=tbig?'grow':'shrink';tbUntil=Date.now()+950}
   prevTb=tbig;
   const tb=tbUntil&&Date.now()<tbUntil?'tb-'+tbKind:(tbig?'tbig':'');
+  const prem=tt0.st==='ready'&&!m.done&&r.b.total===0&&r.w.total===0;   // before kick-off: names only, centred
   const pw=tt0.st==='ready'?0:Math.min(1,Math.max(0,elapsed(tkOf(mid))/DUR))*100;
   const midHtml=show?`<div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb" data-to="${r.b[k]}">${anim==='full'?'0':fmtD(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw" data-to="${r.w[k]}">${anim==='full'?'0':fmtD(r.w[k])}</b></div>`).join('')}`
     :`<div class="hidmsg"><b>${m.done?'分數已確認':'計分中'}</b><span>${m.done?'即將揭曉結果':'比分將於終場揭曉'}</span></div>`;
-  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''} ${focus&&tr!=='tr-hide'?'focus':''} ${tr} ${tb} ${tbig&&!show&&tb!=='tb-shrink'?'nmc':''}" data-s="${sty}">
+  return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''} ${focus&&tr!=='tr-hide'?'focus':''} ${tr} ${tb} ${(tbig&&!show&&tb!=='tb-shrink')||(prem&&tb!=='tb-grow')?'nmc':''}" data-s="${sty}">
    <section class="hero">
     <div class="lhead"><div class="lh-l">${tag}<b>第 ${NO(mid)} 場</b><span>${STAGE[row[2]]}${r.rep?' · 重賽':''}</span><span class="mut num">${row[1]}</span></div>
      <div class="clockbox ${tv.cls}" id="cbox"><span id="btimer" class="btimer ${tv.cls}">${digits(tv.txt)}</span><div class="tprog"><i id="tprog" style="width:${pw}%"></i></div><small id="bsub">${tv.sub}</small></div>
