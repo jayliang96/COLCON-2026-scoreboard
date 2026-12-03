@@ -277,8 +277,8 @@ function vStats(){
       if(!res.done)return `<td class="up num">${row[1]}</td>`;const me=row[3]===r?'b':'w',op=me==='b'?'w':'b';
       const k=res.o==='x'?'L':res.draw?'D':res.winner===me?'W':'L';return `<td class="h2h ${k}"><b>${{W:'勝',D:'和',L:'負'}[k]}</b><span class="num">${fmt(res[me].total)}–${fmt(res[op].total)}</span></td>`};
     const chip=x=>x.st==='in'?'<span class="qc in">出線</span>':x.st==='out'?'<span class="qc out">淘汰</span>':`<span class="qc tbd">${qualLine(x)}</span>`;
-    return `<div class="qg"><h4>${g} 組${q.complete?' · 預賽完成':''}</h4><div class="scroll"><table class="qt"><thead><tr><th class="t">隊伍</th><th>積分</th><th>形勢</th>${ids.map(t=>`<th>${t}</th>`).join('')}</tr></thead>
-     <tbody>${q.rows.map((x,i)=>`<tr><td class="t"><span class="rk num">${i+1}</span>${esc(tdisp(x.id))}</td><td class="num pts">${x.p}${x.left?`<small> / ${x.max}</small>`:''}</td><td>${chip(x)}</td>${ids.map(c=>cell(x.id,c)).join('')}</tr>`).join('')}</tbody></table></div></div>`}).join('');
+    return `<div class="qg"><h4>${g} 組${q.complete?' · 預賽完成':''}</h4><div><table class="qt"><colgroup><col><col class="cp"><col class="cq">${ids.map(()=>'<col class="cm">').join('')}</colgroup><thead><tr><th class="t">隊伍</th><th>積分</th><th>形勢</th>${ids.map(t=>`<th>${t}</th>`).join('')}</tr></thead>
+     <tbody>${q.rows.map((x,i)=>`<tr><td class="t" title="${esc(tdisp(x.id))}"><span class="rk num">${i+1}</span><span class="tnm">${esc(tdisp(x.id))}</span></td><td class="num pts">${x.p}${x.left?`<small> / ${x.max}</small>`:''}</td><td>${chip(x)}</td>${ids.map(c=>cell(x.id,c)).join('')}</tr>`).join('')}</tbody></table></div></div>`}).join('');
   const qsec=`<section class="sec"><h3>預賽形勢</h3><p class="hint">積分後的「/ N」是剩下的比賽全勝時的最高積分。形勢只看積分：同分時要比平均分，所以會顯示「看其他場」。交手表以列的隊伍為主，例如「勝 120–95」是該隊 120 分。</p><div class="qgs">${qs}</div></section>`;
   /* 2. team detail */
   const mx=Math.max(1,...P.flatMap(y=>y.per.map(p=>p.own)));
@@ -305,8 +305,8 @@ function vStats(){
   const COLS=[['id','隊伍',x=>esc(tdisp(x.id)),1],['n','場數',x=>x.n],['mu','平均得分',x=>h2(x.mu)],['sd','穩定度 ±',x=>h2(x.sd)],['dice','Dice／場',x=>x.n?x.dice.toFixed(1):'—'],['dpd','分／顆',x=>h2(x.dpd)],['hi','最高',x=>h2(x.hi)],['prog','進步',x=>x.prog==null?'—':(x.prog>=0?'+':'')+h2(x.prog)],['rr','Ramp 清空',x=>x.n?pct(x.rr):'—'],['pr','Parking',x=>x.n?pct(x.pr):'—'],['main','主攻',x=>x.main?x.main[1]:'—',1]];
   const key=x=>sortK==='main'?(x.main?x.main[1]:''):sortK==='id'?x.id:(x[sortK]??-1e9);
   const rows=[...A].sort((x,y)=>{if(!x.n!==!y.n)return x.n?-1:1;const a=key(x),b=key(y);return (a>b?1:a<b?-1:0)*sortD});
-  const tb=`<section class="sec"><h3>完整數據</h3><p class="hint">點欄位標題排序，點一列看細節。</p><div class="scroll"><table class="at"><thead><tr>${COLS.map(([k,l,,t])=>`<th class="${t?'t':''}"><button data-act="sort" data-k="${k}">${l}${sortK===k?(sortD<0?' ↓':' ↑'):''}</button></th>`).join('')}</tr></thead>
-   <tbody>${rows.map(x=>`<tr class="${x.n?'':'dimr'} ${x.id===selT?'sel':''}" ${x.n?`data-act="sel" data-t="${x.id}"`:''}>${COLS.map(([k,,f,t])=>`<td class="${t?'t':'num'}">${f(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+  const tb=`<section class="sec"><h3>完整數據</h3><p class="hint">點欄位標題排序，點一列看細節。</p><div class="scroll"><table class="at"><thead><tr>${COLS.map(([k,l,,t])=>`<th class="${t?'t':''} c-${k}"><button data-act="sort" data-k="${k}">${l}${sortK===k?(sortD<0?' ↓':' ↑'):''}</button></th>`).join('')}</tr></thead>
+   <tbody>${rows.map(x=>`<tr class="${x.n?'':'dimr'} ${x.id===selT?'sel':''}" ${x.n?`data-act="sel" data-t="${x.id}"`:''}>${COLS.map(([k,,f,t])=>`<td class="${t?'t':'num'} c-${k}">${f(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
   return `<div class="wrap wide"><div class="sth"><h1>隊伍分析</h1><button class="pill" data-act="showtime">${hide?'⏱ 時間數據：隱藏':'⏱ 時間數據：顯示'}</button></div>
    <p class="hint">只計已確認、正常完賽的場次（含淘汰賽）。自身得分 = Stair＋Tower＋Ramp＋Parking，不含犯規加分與保護分。</p>
    ${qsec}${ov}${det}${tb}
