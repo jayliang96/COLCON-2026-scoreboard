@@ -122,7 +122,7 @@ function vBoard(){
      ${pan('w')}</div>
    </section>
    <div class="lower">
-    ${ko?`<section class="card wide"><h2 data-k="Knockout">淘汰賽</h2><div class="brkt">${['m13','m14','m15','m16'].map(bm).join('')}</div></section>`:stdT('A')+stdT('B')}
+    ${ko?`<section class="card wide"><h2 data-k="Knockout">淘汰賽</h2>${bracket()}</section>`:stdT('A')+stdT('B')}
     <section class="upn"><h2 class="uph" data-k="Up Next">接下來</h2>${next.length?`<ol>${next.map(x=>`<li><span class="num nt">#${NO(x[0])}</span><div><small>${STAGE[x[2]]} · ${x[1]}</small><div class="vs2"><span>${esc(label(x[0],'b'))}</span><i>vs</i><span>${esc(label(x[0],'w'))}</span></div></div></li>`).join('')}</ol>`:'<p class="mut">沒有後續場次</p>'}</section>
    </div>
    ${ctlBar(mid)}</div>`;
@@ -150,14 +150,11 @@ function preHtml(mid){
   ];
   const main=x=>{if(!x||!x.n)return '—';const s=x.idx.stair??0,t=x.idx.tower??0;return s===0&&t===0?'—':t>=s?'Tower':'Stair'};
   rows.push(['主攻方向',main(xb),main(xw)]);
-  const met=SCHED.find(r=>r[0]!==mid&&isPre(r[0])&&result(r[0]).done&&[teamOf(r[0],'b'),teamOf(r[0],'w')].sort().join()===[tb,tw].sort().join());
-  let meet='';if(met){const r=result(met[0]),bIs=teamOf(met[0],'b')===tb,sB=bIs?r.b.total:r.w.total,sW=bIs?r.w.total:r.b.total,win=r.winner?teamOf(met[0],r.winner):null;
-    meet=`<div class="pre-meet">預賽交手：${win?esc(win)+' 勝':'和局'} · <b class="num">${fmtD(sB)}</b> : <b class="num">${fmtD(sW)}</b></div>`}
   const fmtV=(v,k)=>v==null?'—':k===2?Math.round(v*100)+'%':fmtD(v);
   return `<div class="pre"><div class="pre-top">${esc(top)}</div>${rows.map(([l,b,w,k])=>{
     if(!k)return `<div class="br2 txt"><span class="lb">${l}</span><b class="nb">${esc(b)}</b><b class="nw">${esc(w)}</b></div>`;
     const m=Math.max(1e-9,b||0,w||0);
-    return `<div class="br2"><span class="lb">${l}</span><b class="num nb">${fmtV(b,k)}</b><div class="bb"><i style="width:${(b||0)/m*100}%"></i></div><div class="bw"><i style="width:${(w||0)/m*100}%"></i></div><b class="num nw">${fmtV(w,k)}</b></div>`}).join('')}${meet}</div>`;
+    return `<div class="br2"><span class="lb">${l}</span><b class="num nb">${fmtV(b,k)}</b><div class="bb"><i style="width:${(b||0)/m*100}%"></i></div><div class="bw"><i style="width:${(w||0)/m*100}%"></i></div><b class="num nw">${fmtV(w,k)}</b></div>`}).join('')}</div>`;
 }
 function ctlBar(mid){
   const t=tget(tkOf(mid)),m=S.meta[mid]||{},reveal=S.cfg.mode==='reveal',el=elapsed(tkOf(mid));
@@ -169,9 +166,16 @@ function ctlBar(mid){
    <button data-act="reveal" ${reveal&&m.done&&m.hold&&!m.rv?'class="pri"':'disabled'}>揭曉<kbd>Enter</kbd></button>
    <span class="ctl-m">比分：<button data-act="mode" data-k="live" class="${reveal?'':'on'}">即時</button><button data-act="mode" data-k="reveal" class="${reveal?'on':''}">終場揭曉</button></span></div>`;
 }
+// knockout bracket: semis → final, with the 3rd-place match set apart on the right
+function bracket(){
+  const d=x=>result(x).done,on=c=>c?' on':'';
+  return `<div class="brk2"><div class="bc sf">${bm('m13')}${bm('m14')}</div>
+   <div class="bj"><span class="u${on(d('m13'))}"></span><span class="d${on(d('m14'))}"></span><span class="h${on(d('m13')&&d('m14'))}"></span></div>
+   <div class="bc fn">${bm('m16')}</div><div class="bc t3">${bm('m15')}</div></div>`;
+}
 function bm(mid){
   const row=rowOf(mid),r=result(mid),m=S.meta[mid]||{};
-  const line=c=>`<div class="r ${m.done&&r.winner===c?'win':''}"><span>${esc(label(mid,c))}</span><b class="num">${m.st||m.done?fmt(r[c].total):''}</b></div>`;
+  const line=c=>`<div class="r ${m.done&&r.winner===c?'win':''}"><span>${esc(label(mid,c))}${mid==='m16'&&m.done&&r.winner===c?'<i class="champ">冠軍</i>':''}</span><b class="num">${m.st||m.done?fmt(r[c].total):''}</b></div>`;
   return `<div class="bm ${mid==='m16'?'final':''}"><h3>${STAGE[row[2]]}${r.rep?' · 重賽':''}</h3>${line('b')}${line('w')}</div>`;
 }
 function stdT(g){

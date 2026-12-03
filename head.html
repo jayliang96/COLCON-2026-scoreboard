@@ -93,6 +93,19 @@ nav.top a.on{background:#2f6fc4;color:#fff;font-weight:700}
 .upn .nt{font-size:1.25em;line-height:1.15;font-weight:700;color:var(--acc)}.upn small{font-size:13px;color:var(--bm)}
 .vs2{display:flex;flex-wrap:wrap;gap:0 8px}.vs2 i{font-style:normal;color:var(--bm)}
 .brkt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.brk2{--g:clamp(6px,1.2vh,12px);flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(20px,2.4vw,44px) minmax(0,1fr) minmax(0,.85fr);align-items:stretch}
+.brk2 .bc{display:flex;flex-direction:column;justify-content:center;min-width:0;gap:var(--g)}
+.brk2 .sf>.bm{flex:1 1 0;display:flex;flex-direction:column;justify-content:center}
+.brk2 .t3{margin-left:clamp(12px,1.6vw,28px);padding-left:clamp(12px,1.6vw,28px);border-left:1px dashed var(--bl)}
+.brk2 .t3 .bm{opacity:.85}
+.bj{position:relative}
+.bj span{position:absolute;border:0 solid var(--bl);transition:border-color .4s}
+.bj .u{left:0;width:50%;top:calc((100% - var(--g))/4);bottom:50%;border-top-width:2px;border-right-width:2px;border-top-right-radius:8px}
+.bj .d{left:0;width:50%;bottom:calc((100% - var(--g))/4);top:50%;border-bottom-width:2px;border-right-width:2px;border-bottom-right-radius:8px}
+.bj .h{left:50%;right:0;top:50%;border-top-width:2px;margin-top:-1px}
+.bj .d,.bj .u{margin-right:-1px}
+.bj .on{border-color:var(--acc)}
+.champ{font-style:normal;font-size:.7em;font-weight:700;margin-left:.5em;padding:.1em .45em;border-radius:4px;background:var(--acc);color:#fff;vertical-align:.12em}
 .bm{border-radius:12px;padding:12px 14px;box-shadow:0 0 0 1px var(--bl)}
 .bm h3{margin:0 0 4px;font-size:13px;color:var(--bm);font-weight:500}
 .bm .r{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:clamp(15px,1.2vw,19px)}.bm .r span{overflow-wrap:anywhere}
@@ -133,6 +146,7 @@ nav.top{min-height:60px}
  .brkt{gap:clamp(6px,1.2vh,12px)}.bm{padding:clamp(6px,1.2vh,12px) 14px}.bm .r{padding:clamp(1px,.4vh,4px) 0;font-size:clamp(13px,min(1.1vw,2vh),19px)}.bm .r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 @media(min-width:961px) and (max-width:1200px) and (min-height:700px){.br2{grid-template-columns:4.4em minmax(0,1fr) minmax(0,1fr) 4.4em;grid-template-areas:". l l ." "n1 b1 b2 n2"}}
+@media(min-width:961px) and (max-width:1200px){.pre .br2:not(.txt){grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"n1 l n2"}.pre .br2:not(.txt) .bb,.pre .br2:not(.txt) .bw{display:none}.pre .br2 .nw{text-align:right}.pre .br2 .lb{font-size:12px}}
 
 /* ===== E 簡報：A 精修的骨架（圓角、柔和立體、木色）＋ COLCON 簡報的深藍、立方體網格、Y 記號 ===== */
 .board[data-s=e]{--bb:light-dark(#e8edf3,#0c1c36);--bc:light-dark(#fff,#13284b);--bl:light-dark(#d6dee8,#24406a);--bm:light-dark(#5d6d86,#9db3d1);--bi:light-dark(#13284b,#eef3fa);--acc:light-dark(#2f6fc4,#9cc3e8);--blue:#2f6fc4;--sky:#9cc3e8;--bk:#13284b;--wh:#fff;--midbg:light-dark(#f5f7fa,#102443);position:relative;isolation:isolate}
@@ -290,8 +304,6 @@ body.ctl-on .ctl{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 @media(min-width:1201px){.pre .br2:not(.txt){grid-template-columns:3.7em minmax(0,1fr) 7.2em minmax(0,1fr) 3.7em}}
 .pre .br2 .lb{white-space:nowrap}
 .pre .bb i{background:#13284b}.pre .bw i{background:#9cc3e8}
-.pre-meet{text-align:center;font-size:clamp(13px,min(1vw,1.8vh),16px);color:var(--bm);padding-top:clamp(4px,.8vh,10px)}
-.pre-meet b{color:var(--bi);font-size:1.15em}
 .vsbig{text-align:center;font-family:"Barlow Condensed","Oswald",sans-serif;font-style:italic;font-weight:800;font-size:clamp(70px,min(9vw,16vh),190px);line-height:1;color:var(--bi);opacity:.9}
 .pre-sub{text-align:center;color:var(--bm);font-size:clamp(14px,min(1.1vw,1.9vh),18px)}
 /* phone clock */
