@@ -3,7 +3,7 @@ randomly slows down and drops. At the end every device must agree with the datab
 the database must agree with each phone, and no JavaScript error may occur."""
 import asyncio, json, random, sys
 from playwright.async_api import async_playwright
-exec(open('/home/claude/qa/e2e.py').read().split('async def main')[0])
+import os; exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'e2e.py')).read().split('async def main')[0])
 random.seed(11)
 ACTS = ['[data-act="st"][data-d="1"]', '[data-act="st"][data-d="-1"]:not([disabled])', '[data-act="tw"]',
         '[data-act="rp"]', '[data-act="pk"]', '[data-act="f"][data-d="1"]', '[data-act="twclr"]', '[data-act="undo"]']
@@ -17,7 +17,7 @@ async def tap(pg):
 
 async def main():
     async with async_playwright() as p:
-        br = await p.chromium.launch(executable_path="/usr/bin/google-chrome")
+        br = await p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
         ctx = await br.new_context()
         await ctx.route("http://colcon.test/**", serve)
         await ctx.route("https://fonts.googleapis.com/**", lambda r: r.fulfill(status=200, body="", content_type="text/css"))
