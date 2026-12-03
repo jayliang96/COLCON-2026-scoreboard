@@ -256,7 +256,13 @@ function vStats(){
    <li><b>穩定度</b>：各場自身得分的標準差，越小越穩。<b>對手比平常多／少拿</b>為負代表壓制了對手。</li>
    <li><b>⏱ 時間</b>：需在開賽時按「開始計時」，大多數輸入落在開賽 200 秒內才採計。</li></ul></section></div>`;
 }
+// never redraw while a finger/mouse is down: a redraw between press and release would swallow the tap
+let ptrDown=false,renderLater=false;
+document.addEventListener('pointerdown',()=>{ptrDown=true},true);
+const ptrUp=()=>{if(!ptrDown)return;ptrDown=false;if(renderLater){renderLater=false;setTimeout(render,0)}};
+document.addEventListener('pointerup',ptrUp,true);document.addEventListener('pointercancel',ptrUp,true);
 function render(){
+  if(ptrDown){renderLater=true;return}
   const R=route(),app=$('app');
   if(R.v==='setup'&&document.activeElement&&document.activeElement.matches('#app input,#app textarea'))return;
   $('nav').innerHTML=nav(R.v);
