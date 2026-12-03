@@ -209,9 +209,9 @@ function vMatch(mid){
   const OUT=[['n','正常'],['b','Black 判負'],['w','White 判負'],['x','雙方判負']];
   const vtxt=r.winner?`${esc(label(mid,r.winner))} ${m.done?'獲勝':'領先'} · ${r.reason}`:r.reason||'同分';
   return `<div class="wrap match ${m.done?'locked':''}">
-  <div class="mh"><div class="mtop"><a href="#ref" class="back">← 場次</a><span>第 ${NO(mid)} 場 · ${STAGE[row[2]]}${rep?' · 重賽':''} · ${row[1]}</span></div>
-   <div class="tbar"><span id="clock" class="clock num"></span><button id="pzb" class="startb" data-act="tpause" disabled>❚❚ 暫停</button></div>
-   <div class="seg">${segB('b')}${segB('w')}</div><p class="hint">正在記錄：<b>${edC==='b'?'Black':'White'} 方</b>的場上狀態</p></div>
+  <div class="mtop"><a href="#ref" class="back">← 場次</a><span>第 ${NO(mid)} 場 · ${STAGE[row[2]]}${rep?' · 重賽':''} · ${row[1]}</span></div>
+  <div class="mh"><div class="tbar"><span id="clock" class="clock num"></span><button id="pzb" class="startb" data-act="tpause" disabled>❚❚ 暫停</button></div>
+   <div class="seg" role="tablist" aria-label="正在記錄哪一方">${segB('b')}${segB('w')}</div></div>
   ${m.done?'<div class="note">這場已確認終場，內容已鎖定。要修改請到最下方按「取消確認」。</div>':''}
   ${ro?'<div class="note bad">這個帳號沒有寫入權限，請請擁有者把你分享為 Contributor。</div>':''}
   <section class="sec"><h3>Tower <span class="num">${fmt(c.tower)}</span></h3><p class="hint">點第幾格就是幾層；再點頂層切換 4 → 6 → 8。自動取最高 3 座。</p><div class="towers">${towerW(a.tw,'tw',c.keep)}</div></section>
@@ -346,7 +346,7 @@ document.addEventListener('click',async e=>{
   if(act==='bt'){bt={auto:'light',light:'dark',dark:'auto'}[bt];try{localStorage.setItem('colcon-bt',bt)}catch(x){}render();return}
   if(act==='sel'){selT=d.t;render();if(e.target.closest('.ovl,.at'))document.querySelector('.det')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
   if(act==='sort'){if(sortK===d.k)sortD=-sortD;else{sortK=d.k;sortD=-1}render();return}
-  if(act==='snd'){actx();soundOn=!soundOn;if(soundOn)SFX.beep();render();return}
+  if(act==='snd'){actx();soundOn=!soundOn;keepAwake(soundOn);if(soundOn)SFX.beep();render();return}
   if(act==='mode'){S.cfg=JSON.parse(JSON.stringify(S.cfg));S.cfg.mode=d.k;save('event/cfg',S.cfg);render();return}
   if(R.v==='board'&&['tgo','tadj','treset','reveal'].includes(act)){boardKey(act,d);return}
   if(act==='prot'){protOpen=!protOpen;render();return}
