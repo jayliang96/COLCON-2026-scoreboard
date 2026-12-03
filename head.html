@@ -228,7 +228,7 @@ nav.top{min-height:60px}
 @keyframes winpop{0%{transform:scale(1)}35%{transform:scale(1.03)}100%{transform:scale(1)}}
 @keyframes losefade{from{opacity:1}to{opacity:.5}}
 @keyframes wtin{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
-@keyframes sweep{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+@keyframes sweep{from{background-position:100% 0}to{background-position:0 0}}
 .anim-full .lead{animation:rowin .5s both}
 .anim-full .br2{opacity:0;animation:rowin .4s ease-out forwards}
 .anim-full .br2:nth-child(2){animation-delay:.6s}.anim-full .br2:nth-child(3){animation-delay:1.05s}.anim-full .br2:nth-child(4){animation-delay:1.5s}
@@ -237,7 +237,7 @@ nav.top{min-height:60px}
 .anim-short{--wd:0s}
 .anim-full .pan.lose .big,.anim-full .pan.lose .tn,.anim-short .pan.lose .big,.anim-short .pan.lose .tn{animation:losefade .6s var(--wd,7s) both}
 .anim-full .wtag,.anim-short .wtag{animation:wtin .5s calc(var(--wd,7s) + .1s) both}
-.anim-full .pan.win::after,.anim-short .pan.win::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(156,195,232,.45) 50%,transparent 70%);animation:sweep 1.1s calc(var(--wd,7s) + .1s) ease-out both}
+.anim-full .pan.win::after,.anim-short .pan.win::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 40%,rgba(156,195,232,.45) 50%,transparent 60%) no-repeat;background-size:300% 100%;background-position:100% 0;animation:sweep 1.1s calc(var(--wd,7s) + .1s) ease-out both}
 .anim-full .lh-r .verdict,.anim-short .lh-r .verdict{animation:rowin .5s calc(var(--wd,7s) + .4s) both}
 @media(prefers-reduced-motion:reduce){.anim-full *,.anim-short *{animation:none!important;opacity:1!important}.anim-full .pan.win::after,.anim-short .pan.win::after{display:none}}
 /* timekeeper control bar (appears on mouse move) */
