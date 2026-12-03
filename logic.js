@@ -90,7 +90,8 @@ function timing(a,m){
   if(!m.t0&&!m.tm)return null;const pos=(a.ev||[]).filter(e=>e.d>0);if(!pos.length)return null;
   if(pos.filter(e=>e.t>=-5&&e.t<=200).length/pos.length<.6)return null;
   const tot=pos.reduce((s,e)=>s+e.d,0),rp=pos.filter(e=>e.k==='ramp');
-  return {first:Math.max(0,Math.min(...pos.map(e=>e.t))),ramp:rp.length?Math.max(...rp.map(e=>e.t)):null,late:pos.filter(e=>e.t>=150).reduce((s,e)=>s+e.d,0)/tot};
+  const ev=(a.ev||[]).filter(e=>e.t>=-5&&e.t<=200),curve=Array.from({length:19},(_,i)=>ev.filter(e=>Math.max(0,e.t)<=i*10).reduce((s,e)=>s+e.d,0));
+  return {curve,first:Math.max(0,Math.min(...pos.map(e=>e.t))),ramp:rp.length?Math.max(...rp.map(e=>e.t)):null,late:pos.filter(e=>e.t>=150).reduce((s,e)=>s+e.d,0)/tot};
 }
 function teamRecords(){
   const rec={};TEAMS.forEach(t=>rec[t]=[]);
@@ -102,13 +103,46 @@ function teamRecords(){
       const a=side(sk(mid,rep,c)),o=side(sk(mid,rep,oc)),x=calc(a,o);
       rec[t].push({mid,opp:ot,stair:x.stair,tower:x.tower,ramp:x.ramp,park:x.park,own:x.stair+x.tower+x.ramp+x.park,total:x.total,
         sd:a.st.reduce((s,n)=>s+n,0),td:a.tw.reduce((s,y,i)=>s+(x.keep.has(i)?y.h:0),0),rn:a.rp.filter(Boolean).length,pk:a.pk?1:0,
-        fc:a.f[1]+a.f[2],fw:a.f[0],give:a.f[1]*20+a.f[2]*60,got:x.foul,mt:a.mt||0,tm:timing(a,m)});
+        tn:a.tw.filter((y,i)=>x.keep.has(i)&&y.h>0).length,th:Math.max(0,...a.tw.map(y=>y.h)),fc:a.f[1]+a.f[2],fw:a.f[0],give:a.f[1]*20+a.f[2]*60,got:x.foul,mt:a.mt||0,tm:timing(a,m)});
     }
   }
   return rec;
 }
+const mcurve=ts=>ts[0].curve.map((_,i)=>mean(ts.map(t=>t.curve[i])));
+/* qualification outlook for a group: enumerate win/draw/loss of every unplayed prelim (≤ 3^6) on points only */
+function qual(g){
+  const ids=TEAMS.filter(t=>t[0]===g),p0=Object.fromEntries(ids.map(t=>[t,0])),left=[],played=Object.fromEntries(ids.map(t=>[t,0]));
+  for(const row of SCHED){if(row[2]!==g)continue;const r=result(row[0]);
+    if(!r.done){left.push(row);continue}played[row[3]]++;played[row[4]]++;
+    if(r.o==='x')continue;if(r.draw){p0[row[3]]++;p0[row[4]]++}else if(r.winner)p0[row[r.winner==='b'?3:4]]+=3}
+  const st=standings(g);
+  if(!left.length)return {complete:true,rows:st.rows.map((x,i)=>({id:x.id,p:x.p,max:x.p,left:0,st:i<2?'in':'out',next:null}))};
+  const acc={};ids.forEach(t=>acc[t]={all:{safe:1,out:1},W:null,D:null,L:null});
+  const nx=Object.fromEntries(ids.map(t=>[t,left.find(r=>r[3]===t||r[4]===t)||null]));
+  for(let s=0;s<3**left.length;s++){
+    const p={...p0},oc={};let k=s;
+    left.forEach(row=>{const o=k%3;k=(k-o)/3;const b=row[3],w=row[4];
+      if(o===0){p[b]+=3;oc[row[0]]={[b]:'W',[w]:'L'}}else if(o===1){p[b]++;p[w]++;oc[row[0]]={[b]:'D',[w]:'D'}}else{p[w]+=3;oc[row[0]]={[b]:'L',[w]:'W'}}});
+    for(const t of ids){
+      const ge=ids.filter(o=>o!==t&&p[o]>=p[t]).length,gt=ids.filter(o=>o!==t&&p[o]>p[t]).length,safe=ge<=1,out=gt>=2;
+      const A=acc[t];A.all.safe&=safe;A.all.out&=out;
+      if(nx[t]){const r=oc[nx[t][0]][t];A[r]=A[r]||{safe:1,out:1};A[r].safe&=safe;A[r].out&=out}}
+  }
+  const lab=x=>x.safe?'in':x.out?'out':'tbd';
+  const rows=st.rows.map(x=>{const A=acc[x.id],n=left.filter(r=>r[3]===x.id||r[4]===x.id).length;
+    return {id:x.id,p:p0[x.id],max:p0[x.id]+3*n,left:n,st:lab(A.all),next:nx[x.id]&&{mid:nx[x.id][0],W:lab(A.W),D:lab(A.D),L:lab(A.L)}}});
+  return {complete:false,rows};
+}
+// one-line outlook for a team's next match, e.g. 勝即出線
+function qualLine(q){
+  if(q.st==='in')return '已出線';if(q.st==='out')return '已淘汰';if(!q.next)return '待定';
+  const {W,D,L}=q.next;
+  if(D==='in')return '不敗即出線';if(W==='in')return '勝即出線';
+  if(W==='out')return '已淘汰';if(L==='out'&&D==='out')return '必須取勝';if(L==='out')return '不能輸';return '看其他場';
+}
 function analysis(){
   const rec=teamRecords(),all=Object.values(rec).flat(),lg={};
+  const lt=all.map(x=>x.tm).filter(Boolean),lgCurve=lt.length?mcurve(lt):null;
   CATS.forEach(([k])=>lg[k]=all.length?mean(all.map(r=>r[k])):0);
   return TEAMS.map(t=>{
     const r=rec[t],n=r.length;if(!n)return {id:t,n:0};
@@ -124,6 +158,7 @@ function analysis(){
       main:rk[0]||null,second:rk[1]||null,dice:(sum('sd')+sum('td'))/n,spd:sum('sd')?sum('stair')/sum('sd'):null,tpd:sum('td')?sum('tower')/sum('td'):null,
       rr:sum('rn')/(5*n),dpd:(sum('sd')+sum('td'))?(sum('stair')+sum('tower'))/(sum('sd')+sum('td')):null,pr:sum('pk')/n,opp:opp.length?mean(opp):null,sup:sup.length?mean(sup):null,
       fc:sum('fc'),fw:sum('fw'),give:sum('give'),got:sum('got'),mt:sum('mt'),per:r.map(x=>({mid:x.mid,own:x.own})),
-      tm:tms.length?{n:tms.length,first:mean(tms.map(x=>x.first)),ramp:rps.length?mean(rps):null,late:mean(tms.map(x=>x.late))}:null};
+      tm:tms.length?{n:tms.length,first:mean(tms.map(x=>x.first)),ramp:rps.length?mean(rps):null,late:mean(tms.map(x=>x.late)),curve:mcurve(tms)}:null,
+      hi:Math.max(...r.map(x=>x.own)),lo:Math.min(...r.map(x=>x.own)),prog:n>1?r[n-1].own-r[0].own:null,tn:avg('tn'),th:Math.max(...r.map(x=>x.th)),lgCurve};
   });
 }

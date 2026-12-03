@@ -150,6 +150,8 @@ function preHtml(mid){
   ];
   const main=x=>{if(!x||!x.n)return '—';const s=x.idx.stair??0,t=x.idx.tower??0;return s===0&&t===0?'—':t>=s?'Tower':'Stair'};
   rows.push(['主攻方向',main(xb),main(xw)]);
+  if(isPre(mid)){const q=qual(g);if(!q.complete){const qb=q.rows.find(x=>x.id===tb),qw=q.rows.find(x=>x.id===tw),lb=qualLine(qb),lw=qualLine(qw);
+    if(lb!=='看其他場'||lw!=='看其他場')rows.splice(2,0,['出線形勢',lb,lw])}}
   const fmtV=(v,k)=>v==null?'—':k===2?Math.round(v*100)+'%':fmtD(v);
   return `<div class="pre"><div class="pre-top">${esc(top)}</div>${rows.map(([l,b,w,k])=>{
     if(!k)return `<div class="br2 txt"><span class="lb">${l}</span><b class="nb">${esc(b)}</b><b class="nw">${esc(w)}</b></div>`;
@@ -246,6 +248,20 @@ function vSetup(){
 }
 const CC={stair:'#e8771f',tower:'#3d6fd1',ramp:'#2f9e5b',park:'#9a9893'};
 const h2=v=>v==null?'—':(v/2).toFixed(1),pct=v=>v==null?'—':Math.round(v*100)+'%',sec=v=>v==null?'—':Math.round(v)+' 秒';
+// cumulative own score over match time: team vs. all teams
+function curveSvg(X){
+  const c=X.tm.curve,g=X.lgCurve||c,W=640,H=200,l=40,r=16,t=14,b=28,mx=Math.max(20,...c,...g)*1.12,
+    xs=i=>l+i/18*(W-l-r),ys=v=>t+(1-Math.max(0,v)/mx)*(H-t-b),path=a=>a.map((v,i)=>(i?'L':'M')+xs(i).toFixed(1)+' '+ys(v).toFixed(1)).join(''),
+    step=mx/2>200?100:mx/2>100?50:mx/2>40?20:10,ticks=[];for(let v=0;v<=mx;v+=step*2)ticks.push(v);
+  return `<div class="curve"><h4>得分走勢 ⏱ <span class="mut sm">平均累積自身得分 · ${X.tm.n} 場</span></h4>
+   <div class="clg"><span><i class="me"></i>${esc(X.id)}</span><span><i class="lg"></i>全場平均</span></div>
+   <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(X.id)} 得分走勢">
+    ${ticks.map(v=>`<line x1="${l}" x2="${W-r}" y1="${ys(v)}" y2="${ys(v)}" class="gl"/><text x="${l-6}" y="${ys(v)+4}" text-anchor="end">${v/2}</text>`).join('')}
+    ${[0,30,60,90,120,150,180].map(s=>`<text x="${xs(s/10)}" y="${H-8}" text-anchor="middle">${s}s</text>`).join('')}
+    <path d="${path(g)}" class="lgp"/><path d="${path(c)}" class="mep"/>
+    <circle cx="${xs(18)}" cy="${ys(c[18])}" r="4" class="med"/><text x="${xs(18)-8}" y="${ys(c[18])-9}" text-anchor="end" class="mev">${h2(c[18])}</text>
+   </svg></div>`;
+}
 function vStats(){
   const A=analysis(),hide=!!(S.cfg||{}).hideTime,P=A.filter(x=>x.n);
   if(!P.length)return `<div class="wrap wide"><h1>隊伍分析</h1><div class="note">還沒有已確認的比賽，分析會在第一場確認終場後出現。</div></div>`;
@@ -255,6 +271,15 @@ function vStats(){
   const ov=`<section class="sec"><div class="shead"><h3>得分結構</h3><div class="lg">${CATS.map(([k,l])=>`<span><i style="background:${CC[k]}"></i>${l}</span>`).join('')}</div></div>
    <p class="hint">每隊每場平均自身得分，依高低排序。點一隊看細節。</p>
    <div class="ovl">${byMu.map(x=>`<button class="ovr ${x.id===selT?'on':''}" data-act="sel" data-t="${x.id}"><span class="ovn">${esc(tdisp(x.id))}</span><span class="ovb">${CATS.map(([k])=>{const v=x.mu*x.share[k];return v>0?`<i style="width:${v/mxS*100}%;background:${CC[k]}"></i>`:''}).join('')}</span><b class="num">${h2(x.mu)}</b><span class="ovm" style="color:${x.main?CC[x.main[0]]:'inherit'}">${x.main?x.main[1]:'—'}</span></button>`).join('')}</div></section>`;
+  /* 0. group outlook + head-to-head */
+  const qs=['A','B'].map(g=>{const q=qual(g),ids=TEAMS.filter(t=>t[0]===g);
+    const cell=(r,c)=>{if(r===c)return '<td class="x"></td>';const row=SCHED.find(s=>s[2]===g&&((s[3]===r&&s[4]===c)||(s[3]===c&&s[4]===r)));const res=result(row[0]);
+      if(!res.done)return `<td class="up num">${row[1]}</td>`;const me=row[3]===r?'b':'w',op=me==='b'?'w':'b';
+      const k=res.o==='x'?'L':res.draw?'D':res.winner===me?'W':'L';return `<td class="h2h ${k}"><b>${{W:'勝',D:'和',L:'負'}[k]}</b><span class="num">${fmt(res[me].total)}–${fmt(res[op].total)}</span></td>`};
+    const chip=x=>x.st==='in'?'<span class="qc in">出線</span>':x.st==='out'?'<span class="qc out">淘汰</span>':`<span class="qc tbd">${qualLine(x)}</span>`;
+    return `<div class="qg"><h4>${g} 組${q.complete?' · 預賽完成':''}</h4><div class="scroll"><table class="qt"><thead><tr><th class="t">隊伍</th><th>積分</th><th>形勢</th>${ids.map(t=>`<th>${t}</th>`).join('')}</tr></thead>
+     <tbody>${q.rows.map((x,i)=>`<tr><td class="t"><span class="rk num">${i+1}</span>${esc(tdisp(x.id))}</td><td class="num pts">${x.p}${x.left?`<small> / ${x.max}</small>`:''}</td><td>${chip(x)}</td>${ids.map(c=>cell(x.id,c)).join('')}</tr>`).join('')}</tbody></table></div></div>`}).join('');
+  const qsec=`<section class="sec"><h3>預賽形勢</h3><p class="hint">積分後的「/ N」是剩下的比賽全勝時的最高積分。形勢只看積分：同分時要比平均分，所以會顯示「看其他場」。交手表以列的隊伍為主，例如「勝 120–95」是該隊 120 分。</p><div class="qgs">${qs}</div></section>`;
   /* 2. team detail */
   const mx=Math.max(1,...P.flatMap(y=>y.per.map(p=>p.own)));
   const det=`<section class="sec det">
@@ -268,28 +293,30 @@ function vStats(){
    </div>
    <div class="dg">
     <div><h4>各項得分</h4><table class="ct"><thead><tr><th class="t">項目</th><th>平均</th><th>佔比</th><th class="t">和全場平均比</th></tr></thead><tbody>${CATS.map(([k,l])=>{const v=X.idx[k];return `<tr><td class="t"><i class="dot" style="background:${CC[k]}"></i>${l}</td><td class="num">${h2(X.mu*X.share[k])}</td><td class="num">${pct(X.share[k])}</td><td><div class="ixr"><div class="trk"><i style="width:${v==null?0:Math.min(v,2)/2*100}%;background:${CC[k]}"></i><b></b></div><span class="num">${v==null?'—':v.toFixed(2)+'×'}</span></div></td></tr>`}).join('')}</tbody></table>
-     <p class="hint">Ramp 清空率 ${pct(X.rr)} · Parking 成功率 ${pct(X.pr)} · 中線 = 全場平均</p></div>
-    <div><h4>各場自身得分</h4><div class="per">${X.per.map(p=>`<div><span class="num">${h2(p.own)}</span><i style="height:${p.own/mx*100}%"></i><small>第 ${NO(p.mid)} 場</small></div>`).join('')}</div></div>
+     <p class="hint">Tower 每場平均 ${X.tn.toFixed(1)} 座、最高 ${X.th>=4?'4+':X.th} 層 · Ramp 清空率 ${pct(X.rr)} · Parking 成功率 ${pct(X.pr)} · 中線 = 全場平均</p></div>
+    <div><h4>各場自身得分</h4><p class="hint hl">最高 <b class="num">${h2(X.hi)}</b> · 最低 <b class="num">${h2(X.lo)}</b>${X.prog==null?'':` · 首場→末場 <b class="num">${(X.prog>=0?'+':'')+h2(X.prog)}</b>`}</p><div class="per">${X.per.map(p=>`<div><span class="num">${h2(p.own)}</span><i style="height:${p.own/mx*100}%"></i><small>第 ${NO(p.mid)} 場</small></div>`).join('')}</div></div>
    </div>
    <div class="sg">
     <div><h4>對抗</h4><dl class="kv"><dt>對手平均實力</dt><dd class="num">${h2(X.opp)}</dd><dt>對手比平常多／少拿</dt><dd class="num">${X.sup==null?'—':(X.sup>=0?'+':'')+h2(X.sup)}</dd></dl></div>
     <div><h4>犯規與維修</h4><dl class="kv"><dt>犯規（一般＋重大／警告）</dt><dd class="num">${X.fc} / ${X.fw}</dd><dt>送出／拿到犯規分</dt><dd class="num">${h2(X.give)} / ${h2(X.got)}</dd><dt>維修次數</dt><dd class="num">${X.mt}</dd></dl></div>
     ${hide?'':`<div><h4>時間 ⏱ <span class="mut sm">${X.tm?X.tm.n:0}/${X.n} 場有效</span></h4><dl class="kv"><dt>首次得分</dt><dd class="num">${X.tm?sec(X.tm.first):'—'}</dd><dt>Ramp 清完</dt><dd class="num">${X.tm?sec(X.tm.ramp):'—'}</dd><dt>最後 30 秒得分佔比</dt><dd class="num">${X.tm?pct(X.tm.late):'—'}</dd></dl></div>`}
-   </div></section>`;
+   </div>${hide||!X.tm?'':curveSvg(X)}</section>`;
   /* 3. full table */
-  const COLS=[['id','隊伍',x=>esc(tdisp(x.id)),1],['n','場數',x=>x.n],['mu','平均得分',x=>h2(x.mu)],['sd','穩定度 ±',x=>h2(x.sd)],['dice','Dice／場',x=>x.n?x.dice.toFixed(1):'—'],['dpd','分／顆',x=>h2(x.dpd)],['rr','Ramp 清空',x=>x.n?pct(x.rr):'—'],['pr','Parking',x=>x.n?pct(x.pr):'—'],['main','主攻',x=>x.main?x.main[1]:'—',1]];
+  const COLS=[['id','隊伍',x=>esc(tdisp(x.id)),1],['n','場數',x=>x.n],['mu','平均得分',x=>h2(x.mu)],['sd','穩定度 ±',x=>h2(x.sd)],['dice','Dice／場',x=>x.n?x.dice.toFixed(1):'—'],['dpd','分／顆',x=>h2(x.dpd)],['hi','最高',x=>h2(x.hi)],['prog','進步',x=>x.prog==null?'—':(x.prog>=0?'+':'')+h2(x.prog)],['rr','Ramp 清空',x=>x.n?pct(x.rr):'—'],['pr','Parking',x=>x.n?pct(x.pr):'—'],['main','主攻',x=>x.main?x.main[1]:'—',1]];
   const key=x=>sortK==='main'?(x.main?x.main[1]:''):sortK==='id'?x.id:(x[sortK]??-1e9);
   const rows=[...A].sort((x,y)=>{if(!x.n!==!y.n)return x.n?-1:1;const a=key(x),b=key(y);return (a>b?1:a<b?-1:0)*sortD});
   const tb=`<section class="sec"><h3>完整數據</h3><p class="hint">點欄位標題排序，點一列看細節。</p><div class="scroll"><table class="at"><thead><tr>${COLS.map(([k,l,,t])=>`<th class="${t?'t':''}"><button data-act="sort" data-k="${k}">${l}${sortK===k?(sortD<0?' ↓':' ↑'):''}</button></th>`).join('')}</tr></thead>
    <tbody>${rows.map(x=>`<tr class="${x.n?'':'dimr'} ${x.id===selT?'sel':''}" ${x.n?`data-act="sel" data-t="${x.id}"`:''}>${COLS.map(([k,,f,t])=>`<td class="${t?'t':'num'}">${f(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
   return `<div class="wrap wide"><div class="sth"><h1>隊伍分析</h1><button class="pill" data-act="showtime">${hide?'⏱ 時間數據：隱藏':'⏱ 時間數據：顯示'}</button></div>
    <p class="hint">只計已確認、正常完賽的場次（含淘汰賽）。自身得分 = Stair＋Tower＋Ramp＋Parking，不含犯規加分與保護分。</p>
-   ${ov}${det}${tb}
+   ${qsec}${ov}${det}${tb}
    <section class="sec"><h3>指標說明</h3><ul class="ex">
    <li><b>獲取 Dice</b>：每場擺進得分位置的 Dice 數，對照己方開場 20 顆（Dice 不分所屬，可能超過 100%）。Tower 只算前 3 座，4 層以上記 4 顆，會略低估。</li>
    <li><b>每顆 Dice 得分</b>：(Stair＋Tower) ÷ 獲取 Dice。Ramp 是清空方框，與 Dice 數無關，不列入。</li>
    <li><b>主攻</b>：Stair、Tower、Ramp 中「隊伍平均 ÷ 全場平均」最高的一項；Parking 是終場例行動作，不列入。</li>
    <li><b>穩定度</b>：各場自身得分的標準差，越小越穩。<b>對手比平常多／少拿</b>為負代表壓制了對手。</li>
+   <li><b>進步</b>：最後一場自身得分減第一場（含淘汰賽）。<b>Tower 座數</b>只算計分的前 3 座。</li>
+   <li><b>得分走勢</b>：用裁判輸入分數的時間點累加，每 10 秒取一點；輸入時間有延遲，終點也可能和最後總分略有差距。</li>
    <li><b>⏱ 時間</b>：需在開賽時按「開始計時」，大多數輸入落在開賽 200 秒內才採計。</li></ul></section></div>`;
 }
 // never redraw while a finger/mouse is down: a redraw between press and release would swallow the tap
