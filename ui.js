@@ -161,7 +161,7 @@ function ctlBar(mid){
   const run=t.st==='run'&&el<DUR;
   return `<div class="ctl" id="ctl"><span class="ctl-t">計時台 · 第 ${NO(mid)} 場</span>
    <button data-act="tgo" class="${run?'':'pri'}">${run?'❚❚ 暫停':t.st==='pause'?'▶ 繼續':'▶ 開始'}<kbd>Space</kbd></button>
-   <button data-act="tadj" data-d="-1000">−1 秒<kbd>←</kbd></button><button data-act="tadj" data-d="1000">+1 秒<kbd>→</kbd></button>
+   <button data-act="tadj" data-d="1000">+1 秒<kbd>←</kbd></button><button data-act="tadj" data-d="-1000">−1 秒<kbd>→</kbd></button>
    <button data-act="treset" class="${resetArm&&Date.now()-resetArm<2500?'warn':''}">${resetArm&&Date.now()-resetArm<2500?'再按一次重設':'重設'}<kbd>R</kbd></button>
    <button data-act="reveal" ${reveal&&m.done&&m.hold&&!m.rv?'class="pri"':'disabled'}>揭曉<kbd>Enter</kbd></button>
    <span class="ctl-m">比分：<button data-act="mode" data-k="live" class="${reveal?'':'on'}">即時</button><button data-act="mode" data-k="reveal" class="${reveal?'on':''}">終場揭曉</button></span></div>`;
@@ -392,7 +392,7 @@ function boardKey(act,d){
 }
 document.addEventListener('keydown',e=>{
   if(route().v!=='board'||e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
-  const k=e.key,map={' ':['tgo'],ArrowLeft:['tadj',{d:-1000}],ArrowRight:['tadj',{d:1000}],r:['treset'],R:['treset'],Enter:['reveal']}[k];
+  const k=e.key,map={' ':['tgo'],ArrowLeft:['tadj',{d:1000}],ArrowRight:['tadj',{d:-1000}],r:['treset'],R:['treset'],Enter:['reveal']}[k];
   if(!map)return;e.preventDefault();if(ro){flash('沒有寫入權限');return}boardKey(map[0],map[1]||{});
 });
 document.addEventListener('mousemove',()=>{if(route().v!=='board')return;document.body.classList.add('ctl-on');clearTimeout(ctlT);ctlT=setTimeout(()=>document.body.classList.remove('ctl-on'),2800)});
