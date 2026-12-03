@@ -109,7 +109,8 @@ function vBoard(){
   const tb=tbUntil&&Date.now()<tbUntil?'tb-'+tbKind:(tbig?'tbig':'');
   const prem=tt0.st==='ready'&&!m.done&&r.b.total===0&&r.w.total===0;   // before kick-off: names only, centred
   const pw=tt0.st==='ready'?0:Math.min(1,Math.max(0,elapsed(tkOf(mid))/DUR))*100;
-  const midHtml=show?`<div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb" data-to="${r.b[k]}">${anim==='full'?'0':fmtD(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw" data-to="${r.w[k]}">${anim==='full'?'0':fmtD(r.w[k])}</b></div>`).join('')}`
+  const preMatch=tget(tkOf(mid)).st==='ready'&&!m.done&&r.b.total===0&&r.w.total===0;
+  const midHtml=preMatch?preHtml(mid):show?`<div class="lead">${lead}</div>${BRK.map(([l,k])=>`<div class="br2"><span class="lb">${l}</span><b class="num nb" data-to="${r.b[k]}">${anim==='full'?'0':fmtD(r.b[k])}</b><div class="bb"><i style="width:${r.b[k]/mx*100}%"></i></div><div class="bw"><i style="width:${r.w[k]/mx*100}%"></i></div><b class="num nw" data-to="${r.w[k]}">${anim==='full'?'0':fmtD(r.w[k])}</b></div>`).join('')}`
     :`<div class="hidmsg"><b>${m.done?'分數已確認':'計分中'}</b><span>${m.done?'即將揭曉結果':'比分將於終場揭曉'}</span></div>`;
   return `<div class="board ${bt==='light'?'lt':bt==='dark'?'dk':''} ${anim?'anim-'+anim:''} ${focus&&tr!=='tr-hide'?'focus':''} ${tr} ${tb} ${(tbig&&!show&&tb!=='tb-shrink')||(prem&&tb!=='tb-grow')?'nmc':''}" data-s="${sty}">
    <section class="hero">
@@ -128,6 +129,36 @@ function vBoard(){
 }
 // team label for the score panels: id and name in separate spans so reveal mode can stack them
 function lblH(mid,c){const t=teamOf(mid,c);if(!t)return esc(label(mid,c));const n=(S.cfg.teams||{})[t];return `<span class="tid">${t}</span>${n?` <span class="tnm2">${esc(n)}</span>`:''}`}
+// pre-match comparison for the middle panel (only past, already public results)
+function preHtml(mid){
+  const row=rowOf(mid),tb=teamOf(mid,'b'),tw=teamOf(mid,'w'),g=row[2];
+  const ko={SF1:'勝者晉級冠軍賽 · 敗者打季軍賽',SF2:'勝者晉級冠軍賽 · 敗者打季軍賽',T3:'季軍賽',F:'冠軍賽 · 勝者奪冠'}[g];
+  const top=ko||`${STAGE[g]} · 第 ${Math.floor((NO(mid)-1)/4)+1} 輪`;
+  const A=Object.fromEntries(analysis().map(x=>[x.id,x]));
+  const sb=tb&&standings(tb[0]),sw=tw&&standings(tw[0]);
+  const st=t=>{const s=standings(t[0]),i=s.rows.findIndex(r=>r.id===t);return {rk:i+1,r:s.rows[i]}};
+  const xb=tb?A[tb]:null,xw=tw?A[tw]:null;
+  if(!tb||!tw||(!(xb&&xb.n)&&!(xw&&xw.n)))return `<div class="pre"><div class="pre-top">${esc(top)}</div><div class="vsbig">VS</div><div class="pre-sub">表定 ${row[1]} 開賽</div></div>`;
+  const B=st(tb),W=st(tw),num=(v,f)=>v==null?'—':f(v);
+  const rows=[
+    ['組內排名',`第 ${B.rk} 名`,`第 ${W.rk} 名`],
+    ['戰績',`${B.r.W}-${B.r.D}-${B.r.L}`,`${W.r.W}-${W.r.D}-${W.r.L}`],
+    ['平均得分',xb.n?xb.mu:null,xw.n?xw.mu:null,1],
+    ['Stair 平均',xb.n?xb.mu*xb.share.stair:null,xw.n?xw.mu*xw.share.stair:null,1],
+    ['Tower 平均',xb.n?xb.mu*xb.share.tower:null,xw.n?xw.mu*xw.share.tower:null,1],
+    ['Ramp 清空率',xb.n?xb.rr:null,xw.n?xw.rr:null,2],
+  ];
+  const main=x=>{if(!x||!x.n)return '—';const s=x.idx.stair??0,t=x.idx.tower??0;return s===0&&t===0?'—':t>=s?'Tower':'Stair'};
+  rows.push(['主攻方向',main(xb),main(xw)]);
+  const met=SCHED.find(r=>r[0]!==mid&&isPre(r[0])&&result(r[0]).done&&[teamOf(r[0],'b'),teamOf(r[0],'w')].sort().join()===[tb,tw].sort().join());
+  let meet='';if(met){const r=result(met[0]),bIs=teamOf(met[0],'b')===tb,sB=bIs?r.b.total:r.w.total,sW=bIs?r.w.total:r.b.total,win=r.winner?teamOf(met[0],r.winner):null;
+    meet=`<div class="pre-meet">預賽交手：${win?esc(win)+' 勝':'和局'} · <b class="num">${fmtD(sB)}</b> : <b class="num">${fmtD(sW)}</b></div>`}
+  const fmtV=(v,k)=>v==null?'—':k===2?Math.round(v*100)+'%':fmtD(v);
+  return `<div class="pre"><div class="pre-top">${esc(top)}</div>${rows.map(([l,b,w,k])=>{
+    if(!k)return `<div class="br2 txt"><span class="lb">${l}</span><b class="nb">${esc(b)}</b><b class="nw">${esc(w)}</b></div>`;
+    const m=Math.max(1e-9,b||0,w||0);
+    return `<div class="br2"><span class="lb">${l}</span><b class="num nb">${fmtV(b,k)}</b><div class="bb"><i style="width:${(b||0)/m*100}%"></i></div><div class="bw"><i style="width:${(w||0)/m*100}%"></i></div><b class="num nw">${fmtV(w,k)}</b></div>`}).join('')}${meet}</div>`;
+}
 function ctlBar(mid){
   const t=tget(tkOf(mid)),m=S.meta[mid]||{},reveal=S.cfg.mode==='reveal',el=elapsed(tkOf(mid));
   const run=t.st==='run'&&el<DUR;

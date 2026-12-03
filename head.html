@@ -282,6 +282,18 @@ body.ctl-on .ctl{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 /* half points: smaller ".5" so numbers never spill out of their box */
 .dec{font-size:.5em;margin-left:.02em;letter-spacing:0}
 .br2 .num .dec{font-size:.62em}
+/* pre-match comparison in the middle panel */
+.pre{display:flex;flex-direction:column;justify-content:center;gap:clamp(4px,.9vh,10px);height:100%}
+.pre-top{text-align:center;font-weight:700;font-size:clamp(14px,min(1.15vw,2vh),19px);padding-bottom:clamp(4px,.8vh,10px)}
+.pre .br2.txt .nb,.pre .br2.txt .nw{font-family:"Noto Sans TC",sans-serif;font-style:normal;font-weight:700;font-size:clamp(14px,min(1.15vw,2vh),19px);white-space:nowrap}
+.pre .br2.txt{display:flex;justify-content:space-between;align-items:center;position:relative;min-height:1.9em}.pre .br2.txt .lb{position:absolute;left:50%;transform:translateX(-50%)}
+@media(min-width:1201px){.pre .br2:not(.txt){grid-template-columns:3.7em minmax(0,1fr) 7.2em minmax(0,1fr) 3.7em}}
+.pre .br2 .lb{white-space:nowrap}
+.pre .bb i{background:#13284b}.pre .bw i{background:#9cc3e8}
+.pre-meet{text-align:center;font-size:clamp(13px,min(1vw,1.8vh),16px);color:var(--bm);padding-top:clamp(4px,.8vh,10px)}
+.pre-meet b{color:var(--bi);font-size:1.15em}
+.vsbig{text-align:center;font-family:"Barlow Condensed","Oswald",sans-serif;font-style:italic;font-weight:800;font-size:clamp(70px,min(9vw,16vh),190px);line-height:1;color:var(--bi);opacity:.9}
+.pre-sub{text-align:center;color:var(--bm);font-size:clamp(14px,min(1.1vw,1.9vh),18px)}
 /* phone clock */
 .clock{margin-left:auto;font-size:20px;font-weight:700;color:var(--ink)}
 .clock.warn{color:#c98a00}.clock.crit,.clock.pause{color:var(--red)}.clock.ready,.clock.end{color:var(--mut);font-size:16px}

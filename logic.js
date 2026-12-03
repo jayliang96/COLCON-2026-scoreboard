@@ -95,7 +95,7 @@ function timing(a,m){
 function teamRecords(){
   const rec={};TEAMS.forEach(t=>rec[t]=[]);
   for(const row of SCHED){
-    const mid=row[0],m=S.meta[mid]||{};if(!m.done||(m.o||'n')!=='n')continue;
+    const mid=row[0],m=S.meta[mid]||{};if(!result(mid).done||(m.o||'n')!=='n')continue;   // result() respects reveal-mode hiding
     const rep=!!m.rep&&!isPre(mid);
     for(const c of ['b','w']){
       const oc=c==='b'?'w':'b',t=teamOf(mid,c),ot=teamOf(mid,oc);if(!t)continue;
