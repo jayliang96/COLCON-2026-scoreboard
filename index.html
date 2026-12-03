@@ -380,8 +380,10 @@ body:not([data-v=board]) main::before{content:"";position:absolute;right:-20px;t
 .mi .no{font-size:26px;font-weight:700;color:var(--wood)}.mi small{color:var(--mut);font-size:13px}.mi .rt{text-align:right}.mi .rt b{font-size:20px}
 .badge{font-size:13px;padding:1px 8px;border-radius:99px;background:var(--line);white-space:nowrap}
 .badge.live{background:var(--red);color:#fff}.badge.done{background:var(--ok);color:#fff}
-.mh{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0 6px;border-bottom:1px solid var(--line)}
-.mtop{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mut);margin-bottom:8px;flex-wrap:wrap}
+.mh{position:sticky;top:0;z-index:4;background:var(--bg);padding:6px 0;border-bottom:1px solid var(--line)}
+.mh .tbar{height:40px;margin:0 0 6px}.mh .tbar .startb{min-height:40px;width:104px}
+.mh .seg button{min-height:52px;padding:5px 10px}.mh .seg button b{font-size:28px}.mh .seg button small{font-size:12px}.mh .seg button>span{-webkit-line-clamp:2}
+.mtop{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mut);margin-bottom:2px;flex-wrap:wrap}
 .back{color:inherit;text-decoration:none;padding:8px 10px 8px 0;min-height:44px;display:inline-flex;align-items:center;font-weight:500;color:var(--ink)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:64px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);text-align:left;line-height:1.25}
@@ -654,7 +656,7 @@ function tset(tk,d){T[tk]=d;save('timers/'+tk,d)}
 function tStart(mid){
   const tk=tkOf(mid),t=tget(tk),now=Date.now()+corr;
   if(t.st==='run')return;
-  if(t.st==='ready')tset(tk,{st:'run',base:-LEAD,at:now,pz:[]});
+  if(t.st==='ready'){tset(tk,{st:'run',base:-LEAD,at:now,pz:[]});if(soundOn&&route().v==='board'){SFX.beep();lastEl[tk]=-LEAD}}
   else if(t.base<DUR)tset(tk,{...t,st:'run',at:now});
   const m=S.meta[mid]||{};if(!m.tm||!m.st)setMeta(mid,{tm:1,st:1});
   if(S.live.m!==mid)setLive(mid);
@@ -708,16 +710,24 @@ function brass(f,t0,d,g){
   lp.connect(v).connect(master);
 }
 function chime(f,t0){for(const [r,g,d] of [[1,.14,1.4],[2,.035,.8]])tone(f*r,t0,d,'sine',g)}   // soft, low two-note chime
+// every cue takes an offset in seconds so the 10 Hz loop can schedule it ahead on the audio clock
 const SFX={
-  beep:()=>tone(880,0,.14,'square',.1),
-  hi:()=>tone(1320,0,.1,'square',.1),
-  charge:()=>{[[392,0,.13],[523,.14,.13],[659,.28,.13],[784,.42,.28],[659,.74,.13],[784,.88,.7]].forEach(([f,t,d])=>brass(f,t,d))},
-  bell:()=>{chime(587,0);chime(440,.42)},
-  buzzer:()=>{tone(110,0,1.5,'sawtooth',.22);tone(117,0,1.5,'square',.12)},
-  horn:()=>{brass(98,0,1.1,.2);brass(147,0,1.1,.1)},
+  beep:(o=0)=>tone(880,o,.14,'square',.1),
+  hi:(o=0)=>tone(1320,o,.1,'square',.1),
+  charge:(o=0)=>{[[392,0,.13],[523,.14,.13],[659,.28,.13],[784,.42,.28],[659,.74,.13],[784,.88,.7]].forEach(([f,t,d])=>brass(f,o+t,d))},
+  bell:(o=0)=>{chime(587,o);chime(440,o+.42)},
+  buzzer:(o=0)=>{tone(110,o,1.5,'sawtooth',.22);tone(117,o,1.5,'square',.12)},
+  horn:(o=0)=>{brass(98,o,1.1,.2);brass(147,o,1.1,.1)},
   tick:()=>tone(1500,0,.05,'square',.06),
   fanfare:()=>{[[523,0,.16],[659,.16,.16],[784,.32,.16],[1047,.5,.9]].forEach(([f,t,d])=>brass(f,t,d,.15));brass(523,.5,.9,.08);brass(659,.5,.9,.08)}
 };
+// a barely-there 40 Hz hum keeps HDMI / Bluetooth / USB speakers from going to sleep, which clips the first beep
+let keep=null;
+function keepAwake(on){
+  const a=actx();if(!a)return;
+  if(on&&!keep){const o=a.createOscillator(),g=a.createGain();o.frequency.value=40;g.gain.value=.0006;o.connect(g).connect(master);o.start();keep=o}
+  else if(!on&&keep){try{keep.stop()}catch(x){}keep=null}
+}
 
 /* ---------- 10 Hz loop: clock faces, cues, end-of-match prompt ---------- */
 function tick(){
@@ -728,12 +738,12 @@ function tick(){
     const pg=$('tprog'),cb=$('cbox');if(pg){const elx=elapsed(tk);pg.style.width=(tget(tk).st==='ready'?0:Math.min(1,Math.max(0,elx/DUR))*100)+'%'}if(cb)cb.className='clockbox '+v.cls;
     const t=tget(tk),el=elapsed(tk),pr=lastEl[tk];
     if(t.st==='run'&&pr!=null&&soundOn){
-      const cross=x=>pr<x&&el>=x;
-      if(cross(-2000)||cross(-1000))SFX.beep();
-      if(cross(0))SFX.charge();
-      if(cross(DUR-20000))SFX.bell();
-      for(let k=9;k>=1;k--)if(cross(DUR-k*1000))SFX.hi();
-      if(cross(DUR))SFX.buzzer();
+      const LA=250,due=x=>pr<x-LA&&el>=x-LA,at=x=>Math.max(0,(x-el)/1000);   // schedule 250 ms ahead, exactly on time
+      for(const x of [-2000,-1000])if(due(x))SFX.beep(at(x));
+      if(due(0))SFX.charge(at(0));
+      if(due(DUR-20000))SFX.bell(at(DUR-20000));
+      for(let k=9;k>=1;k--)if(due(DUR-k*1000))SFX.hi(at(DUR-k*1000));
+      if(due(DUR))SFX.buzzer(at(DUR));
     }
     if(t.st==='run'&&room&&Math.floor(el/1000)!==Math.floor((pr??el)/1000)){try{room.emit('tick',{tk,el})}catch(x){}}
     lastEl[tk]=t.st==='run'?el:null;
@@ -977,9 +987,9 @@ function vMatch(mid){
   const OUT=[['n','正常'],['b','Black 判負'],['w','White 判負'],['x','雙方判負']];
   const vtxt=r.winner?`${esc(label(mid,r.winner))} ${m.done?'獲勝':'領先'} · ${r.reason}`:r.reason||'同分';
   return `<div class="wrap match ${m.done?'locked':''}">
-  <div class="mh"><div class="mtop"><a href="#ref" class="back">← 場次</a><span>第 ${NO(mid)} 場 · ${STAGE[row[2]]}${rep?' · 重賽':''} · ${row[1]}</span></div>
-   <div class="tbar"><span id="clock" class="clock num"></span><button id="pzb" class="startb" data-act="tpause" disabled>❚❚ 暫停</button></div>
-   <div class="seg">${segB('b')}${segB('w')}</div><p class="hint">正在記錄：<b>${edC==='b'?'Black':'White'} 方</b>的場上狀態</p></div>
+  <div class="mtop"><a href="#ref" class="back">← 場次</a><span>第 ${NO(mid)} 場 · ${STAGE[row[2]]}${rep?' · 重賽':''} · ${row[1]}</span></div>
+  <div class="mh"><div class="tbar"><span id="clock" class="clock num"></span><button id="pzb" class="startb" data-act="tpause" disabled>❚❚ 暫停</button></div>
+   <div class="seg" role="tablist" aria-label="正在記錄哪一方">${segB('b')}${segB('w')}</div></div>
   ${m.done?'<div class="note">這場已確認終場，內容已鎖定。要修改請到最下方按「取消確認」。</div>':''}
   ${ro?'<div class="note bad">這個帳號沒有寫入權限，請請擁有者把你分享為 Contributor。</div>':''}
   <section class="sec"><h3>Tower <span class="num">${fmt(c.tower)}</span></h3><p class="hint">點第幾格就是幾層；再點頂層切換 4 → 6 → 8。自動取最高 3 座。</p><div class="towers">${towerW(a.tw,'tw',c.keep)}</div></section>
@@ -1114,7 +1124,7 @@ document.addEventListener('click',async e=>{
   if(act==='bt'){bt={auto:'light',light:'dark',dark:'auto'}[bt];try{localStorage.setItem('colcon-bt',bt)}catch(x){}render();return}
   if(act==='sel'){selT=d.t;render();if(e.target.closest('.ovl,.at'))document.querySelector('.det')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
   if(act==='sort'){if(sortK===d.k)sortD=-sortD;else{sortK=d.k;sortD=-1}render();return}
-  if(act==='snd'){actx();soundOn=!soundOn;if(soundOn)SFX.beep();render();return}
+  if(act==='snd'){actx();soundOn=!soundOn;keepAwake(soundOn);if(soundOn)SFX.beep();render();return}
   if(act==='mode'){S.cfg=JSON.parse(JSON.stringify(S.cfg));S.cfg.mode=d.k;save('event/cfg',S.cfg);render();return}
   if(R.v==='board'&&['tgo','tadj','treset','reveal'].includes(act)){boardKey(act,d);return}
   if(act==='prot'){protOpen=!protOpen;render();return}

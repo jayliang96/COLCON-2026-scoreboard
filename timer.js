@@ -12,7 +12,7 @@ function tset(tk,d){T[tk]=d;save('timers/'+tk,d)}
 function tStart(mid){
   const tk=tkOf(mid),t=tget(tk),now=Date.now()+corr;
   if(t.st==='run')return;
-  if(t.st==='ready')tset(tk,{st:'run',base:-LEAD,at:now,pz:[]});
+  if(t.st==='ready'){tset(tk,{st:'run',base:-LEAD,at:now,pz:[]});if(soundOn&&route().v==='board'){SFX.beep();lastEl[tk]=-LEAD}}
   else if(t.base<DUR)tset(tk,{...t,st:'run',at:now});
   const m=S.meta[mid]||{};if(!m.tm||!m.st)setMeta(mid,{tm:1,st:1});
   if(S.live.m!==mid)setLive(mid);
@@ -66,16 +66,24 @@ function brass(f,t0,d,g){
   lp.connect(v).connect(master);
 }
 function chime(f,t0){for(const [r,g,d] of [[1,.14,1.4],[2,.035,.8]])tone(f*r,t0,d,'sine',g)}   // soft, low two-note chime
+// every cue takes an offset in seconds so the 10 Hz loop can schedule it ahead on the audio clock
 const SFX={
-  beep:()=>tone(880,0,.14,'square',.1),
-  hi:()=>tone(1320,0,.1,'square',.1),
-  charge:()=>{[[392,0,.13],[523,.14,.13],[659,.28,.13],[784,.42,.28],[659,.74,.13],[784,.88,.7]].forEach(([f,t,d])=>brass(f,t,d))},
-  bell:()=>{chime(587,0);chime(440,.42)},
-  buzzer:()=>{tone(110,0,1.5,'sawtooth',.22);tone(117,0,1.5,'square',.12)},
-  horn:()=>{brass(98,0,1.1,.2);brass(147,0,1.1,.1)},
+  beep:(o=0)=>tone(880,o,.14,'square',.1),
+  hi:(o=0)=>tone(1320,o,.1,'square',.1),
+  charge:(o=0)=>{[[392,0,.13],[523,.14,.13],[659,.28,.13],[784,.42,.28],[659,.74,.13],[784,.88,.7]].forEach(([f,t,d])=>brass(f,o+t,d))},
+  bell:(o=0)=>{chime(587,o);chime(440,o+.42)},
+  buzzer:(o=0)=>{tone(110,o,1.5,'sawtooth',.22);tone(117,o,1.5,'square',.12)},
+  horn:(o=0)=>{brass(98,o,1.1,.2);brass(147,o,1.1,.1)},
   tick:()=>tone(1500,0,.05,'square',.06),
   fanfare:()=>{[[523,0,.16],[659,.16,.16],[784,.32,.16],[1047,.5,.9]].forEach(([f,t,d])=>brass(f,t,d,.15));brass(523,.5,.9,.08);brass(659,.5,.9,.08)}
 };
+// a barely-there 40 Hz hum keeps HDMI / Bluetooth / USB speakers from going to sleep, which clips the first beep
+let keep=null;
+function keepAwake(on){
+  const a=actx();if(!a)return;
+  if(on&&!keep){const o=a.createOscillator(),g=a.createGain();o.frequency.value=40;g.gain.value=.0006;o.connect(g).connect(master);o.start();keep=o}
+  else if(!on&&keep){try{keep.stop()}catch(x){}keep=null}
+}
 
 /* ---------- 10 Hz loop: clock faces, cues, end-of-match prompt ---------- */
 function tick(){
@@ -86,12 +94,12 @@ function tick(){
     const pg=$('tprog'),cb=$('cbox');if(pg){const elx=elapsed(tk);pg.style.width=(tget(tk).st==='ready'?0:Math.min(1,Math.max(0,elx/DUR))*100)+'%'}if(cb)cb.className='clockbox '+v.cls;
     const t=tget(tk),el=elapsed(tk),pr=lastEl[tk];
     if(t.st==='run'&&pr!=null&&soundOn){
-      const cross=x=>pr<x&&el>=x;
-      if(cross(-2000)||cross(-1000))SFX.beep();
-      if(cross(0))SFX.charge();
-      if(cross(DUR-20000))SFX.bell();
-      for(let k=9;k>=1;k--)if(cross(DUR-k*1000))SFX.hi();
-      if(cross(DUR))SFX.buzzer();
+      const LA=250,due=x=>pr<x-LA&&el>=x-LA,at=x=>Math.max(0,(x-el)/1000);   // schedule 250 ms ahead, exactly on time
+      for(const x of [-2000,-1000])if(due(x))SFX.beep(at(x));
+      if(due(0))SFX.charge(at(0));
+      if(due(DUR-20000))SFX.bell(at(DUR-20000));
+      for(let k=9;k>=1;k--)if(due(DUR-k*1000))SFX.hi(at(DUR-k*1000));
+      if(due(DUR))SFX.buzzer(at(DUR));
     }
     if(t.st==='run'&&room&&Math.floor(el/1000)!==Math.floor((pr??el)/1000)){try{room.emit('tick',{tk,el})}catch(x){}}
     lastEl[tk]=t.st==='run'?el:null;
