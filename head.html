@@ -249,6 +249,10 @@ body.ctl-on .ctl{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .ctl kbd{font:11px/1 system-ui,sans-serif;padding:2px 5px;border-radius:4px;background:rgba(255,255,255,.14)}
 .ctl-t{font-size:13px;color:#aaa;padding:0 6px}.ctl-m{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#aaa;padding-left:8px;margin-left:4px;border-left:1px solid #333}
 @media(prefers-reduced-motion:reduce){.ctl{transition:none}}
+/* dock the timekeeper bar in the empty top-right of the header so it never covers standings or the bracket */
+.board{position:relative}.board>.ctl{position:absolute;left:auto;bottom:auto;right:clamp(16px,2.2vw,40px);top:clamp(8px,2vh,30px);transform:translateY(-8px);justify-content:flex-end;max-width:max(420px,calc(50% - 150px))}
+body.ctl-on .board>.ctl{transform:none}
+@media(max-width:1600px){.board>.ctl{gap:4px;padding:6px 8px;flex-wrap:nowrap}.board>.ctl .ctl-t,.board>.ctl kbd{display:none}.board>.ctl button{padding:0 9px;min-height:36px;font-size:13px}.board>.ctl .ctl-m{font-size:0;gap:4px;padding-left:6px;margin-left:2px}}
 .fsb.snd{background:#2f6fc4;border-radius:8px}
 /* phone clock row: fixed height so the pause button never moves */
 .tbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;height:48px;margin:0 0 8px}
