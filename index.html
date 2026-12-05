@@ -137,9 +137,10 @@ nav.top{min-height:60px}
  .card{padding:clamp(10px,1.8vh,24px) clamp(12px,1.4vw,24px)}
  .card h2{margin-bottom:clamp(4px,.8vh,10px)}
  .std{table-layout:fixed;font-size:clamp(13px,min(1.25vw,2.3vh),21px)}
- .std th:nth-child(1){width:2.4em}.std th:nth-child(3){width:4.4em}.std th:nth-child(4){width:3em}.std th:nth-child(5){width:4.4em}
+ .std th:nth-child(1){width:calc(1.6em + 16px)}.std th:nth-child(3){width:4.4em}.std th:nth-child(4){width:3em}.std th:nth-child(5){width:4.4em}
  .std td{padding:clamp(2px,.75vh,7px) 6px}.std th{padding:clamp(2px,.5vh,4px) 6px}
  .std td.t{white-space:nowrap;overflow:hidden}.tnm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .std td.rkc{overflow:visible;padding-right:4px}
  .std td.t .tnm{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15;overflow-wrap:anywhere}
  .rk{width:1.6em;height:1.6em}
  .upn{padding:clamp(10px,1.8vh,24px) clamp(12px,1.4vw,24px)}.uph{margin-bottom:clamp(6px,1.2vh,14px)}
@@ -961,7 +962,7 @@ function bm(mid){
 }
 function stdT(g){
   const s=standings(g);
-  return `<section class="card"><h2 data-k="Group ${g}">${g} 組積分${s.complete?' · 已完賽':''}</h2><table class="std"><thead><tr><th class="t">#</th><th class="t">隊伍</th><th>勝和負</th><th>積分</th><th>平均分</th></tr></thead><tbody>${s.rows.map((x,i)=>`<tr class="${i<2?'q':''}"><td class="t"><span class="rk num">${i+1}</span></td><td class="t"><span class="tnm" title="${esc(tdisp(x.id))}">${esc(tdisp(x.id))}</span></td><td class="num">${x.W}-${x.D}-${x.L}</td><td class="num pts">${x.p}</td><td class="num">${x.vn?(x.avg/2).toFixed(1):'—'}</td></tr>`).join('')}</tbody></table></section>`;
+  return `<section class="card"><h2 data-k="Group ${g}">${g} 組積分${s.complete?' · 已完賽':''}</h2><table class="std"><thead><tr><th class="t">#</th><th class="t">隊伍</th><th>勝和負</th><th>積分</th><th>平均分</th></tr></thead><tbody>${s.rows.map((x,i)=>`<tr class="${i<2?'q':''}"><td class="t rkc"><span class="rk num">${i+1}</span></td><td class="t"><span class="tnm" title="${esc(tdisp(x.id))}">${esc(tdisp(x.id))}</span></td><td class="num">${x.W}-${x.D}-${x.L}</td><td class="num pts">${x.p}</td><td class="num">${x.vn?(x.avg/2).toFixed(1):'—'}</td></tr>`).join('')}</tbody></table></section>`;
 }
 function vRef(){
   const item=row=>{const id=row[0],m=S.meta[id]||{},r=result(id),st=m.done?'done':m.st?'live':'';
