@@ -140,8 +140,9 @@ async def main():
         await ref1.click('[data-act="done"]'); await ref1.wait_for_timeout(300)
 
         # ---------- S8 reveal mode across devices ----------
-        await board.mouse.move(400, 400)
-        await board.click('[data-act="mode"][data-k="reveal"]'); await board.wait_for_timeout(1300)
+        await boot.goto("http://colcon.test/index.html#setup"); await boot.wait_for_timeout(600)
+        await boot.click('[data-act="mode"][data-k="reveal"]'); await board.wait_for_timeout(1300)
+        check(await board.evaluate("!document.querySelector('.ctl [data-act=mode]')"), "S8 mode switch lives in setup, not the timekeeper bar")
         hid = await board.evaluate("document.querySelector('.pan.blk .big').textContent")
         check(hid == "–", "S8 reveal mode hides the score on the board", hid)
         check((await ref1.evaluate("document.querySelectorAll('.seg button b')[0].textContent")) != "–", "S8 referee still sees the score")
@@ -154,8 +155,7 @@ async def main():
         a_after = await board.evaluate("document.querySelector('.std tbody').textContent")
         check(a_after != a_before, "S8 standings update after the reveal", "")
         check(await board.evaluate("document.querySelector('.pan.blk .big').textContent") != "–", "S8 score shown after reveal")
-        await board.mouse.move(500, 500); await board.mouse.move(520, 520)
-        await board.click('[data-act="mode"][data-k="live"]')
+        await boot.click('[data-act="mode"][data-k="live"]'); await board.wait_for_timeout(600)
 
         # ---------- S9 hostile team names ----------
         await boot.goto("http://colcon.test/index.html#setup"); await boot.wait_for_timeout(600)

@@ -165,8 +165,7 @@ function ctlBar(mid){
    <button data-act="tgo" class="${run?'':'pri'}">${run?'❚❚ 暫停':t.st==='pause'?'▶ 繼續':'▶ 開始'}<kbd>Space</kbd></button>
    <button data-act="tadj" data-d="1000">+1 秒<kbd>←</kbd></button><button data-act="tadj" data-d="-1000">−1 秒<kbd>→</kbd></button>
    <button data-act="treset" class="${resetArm&&Date.now()-resetArm<2500?'warn':''}">${resetArm&&Date.now()-resetArm<2500?'再按一次重設':'重設'}<kbd>R</kbd></button>
-   <button data-act="reveal" ${reveal&&m.done&&m.hold&&!m.rv?'class="pri"':'disabled'}>揭曉<kbd>Enter</kbd></button>
-   <span class="ctl-m">比分：<button data-act="mode" data-k="live" class="${reveal?'':'on'}">即時</button><button data-act="mode" data-k="reveal" class="${reveal?'on':''}">終場揭曉</button></span></div>`;
+   ${reveal?`<button data-act="reveal" ${m.done&&m.hold&&!m.rv?'class="pri"':'disabled'}>揭曉<kbd>Enter</kbd></button>`:''}</div>`;
 }
 // knockout bracket: semis → final, with the 3rd-place match set apart on the right
 function bracket(){
@@ -182,7 +181,7 @@ function bm(mid){
 }
 function stdT(g){
   const s=standings(g);
-  return `<section class="card"><h2 data-k="Group ${g}">${g} 組積分${s.complete?' · 已完賽':''}</h2><table class="std"><thead><tr><th class="t">#</th><th class="t">隊伍</th><th>勝和負</th><th>積分</th><th>平均分</th></tr></thead><tbody>${s.rows.map((x,i)=>`<tr class="${i<2?'q':''}"><td class="t"><span class="rk num">${i+1}</span></td><td class="t"><span class="tnm" title="${esc(tdisp(x.id))}">${esc(tdisp(x.id))}</span></td><td class="num">${x.W}-${x.D}-${x.L}</td><td class="num pts">${x.p}</td><td class="num">${x.vn?(x.avg/2).toFixed(1):'—'}</td></tr>`).join('')}</tbody></table></section>`;
+  return `<section class="card"><h2 data-k="Group ${g}">${g} 組積分${s.complete?' · 已完賽':''}</h2><table class="std"><thead><tr><th class="t">#</th><th class="t">隊伍</th><th>勝和負</th><th>積分</th><th>平均分</th></tr></thead><tbody>${s.rows.map((x,i)=>`<tr class="${i<2?'q':''}"><td class="t rkc"><span class="rk num">${i+1}</span></td><td class="t"><span class="tnm" title="${esc(tdisp(x.id))}">${esc(tdisp(x.id))}</span></td><td class="num">${x.W}-${x.D}-${x.L}</td><td class="num pts">${x.p}</td><td class="num">${x.vn?(x.avg/2).toFixed(1):'—'}</td></tr>`).join('')}</tbody></table></section>`;
 }
 function vRef(){
   const item=row=>{const id=row[0],m=S.meta[id]||{},r=result(id),st=m.done?'done':m.st?'live':'';
