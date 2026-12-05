@@ -165,8 +165,7 @@ function ctlBar(mid){
    <button data-act="tgo" class="${run?'':'pri'}">${run?'❚❚ 暫停':t.st==='pause'?'▶ 繼續':'▶ 開始'}<kbd>Space</kbd></button>
    <button data-act="tadj" data-d="1000">+1 秒<kbd>←</kbd></button><button data-act="tadj" data-d="-1000">−1 秒<kbd>→</kbd></button>
    <button data-act="treset" class="${resetArm&&Date.now()-resetArm<2500?'warn':''}">${resetArm&&Date.now()-resetArm<2500?'再按一次重設':'重設'}<kbd>R</kbd></button>
-   <button data-act="reveal" ${reveal&&m.done&&m.hold&&!m.rv?'class="pri"':'disabled'}>揭曉<kbd>Enter</kbd></button>
-   <span class="ctl-m">比分：<button data-act="mode" data-k="live" class="${reveal?'':'on'}">即時</button><button data-act="mode" data-k="reveal" class="${reveal?'on':''}">終場揭曉</button></span></div>`;
+   ${reveal?`<button data-act="reveal" ${m.done&&m.hold&&!m.rv?'class="pri"':'disabled'}>揭曉<kbd>Enter</kbd></button>`:''}</div>`;
 }
 // knockout bracket: semis → final, with the 3rd-place match set apart on the right
 function bracket(){

@@ -140,6 +140,7 @@ nav.top{min-height:60px}
  .std th:nth-child(1){width:2.4em}.std th:nth-child(3){width:4.4em}.std th:nth-child(4){width:3em}.std th:nth-child(5){width:4.4em}
  .std td{padding:clamp(2px,.75vh,7px) 6px}.std th{padding:clamp(2px,.5vh,4px) 6px}
  .std td.t{white-space:nowrap;overflow:hidden}.tnm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .std td.t .tnm{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15;overflow-wrap:anywhere}
  .rk{width:1.6em;height:1.6em}
  .upn{padding:clamp(10px,1.8vh,24px) clamp(12px,1.4vw,24px)}.uph{margin-bottom:clamp(6px,1.2vh,14px)}
  .upn ol{gap:clamp(6px,1.4vh,14px)}.upn li{font-size:clamp(13px,min(1.05vw,1.9vh),17px)}
@@ -249,10 +250,7 @@ body.ctl-on .ctl{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .ctl kbd{font:11px/1 system-ui,sans-serif;padding:2px 5px;border-radius:4px;background:rgba(255,255,255,.14)}
 .ctl-t{font-size:13px;color:#aaa;padding:0 6px}.ctl-m{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#aaa;padding-left:8px;margin-left:4px;border-left:1px solid #333}
 @media(prefers-reduced-motion:reduce){.ctl{transition:none}}
-/* dock the timekeeper bar in the empty top-right of the header so it never covers standings or the bracket */
-.board{position:relative}.board>.ctl{position:absolute;left:auto;bottom:auto;right:clamp(16px,2.2vw,40px);top:clamp(8px,2vh,30px);transform:translateY(-8px);justify-content:flex-end;max-width:max(420px,calc(50% - 150px))}
-body.ctl-on .board>.ctl{transform:none}
-@media(max-width:1600px){.board>.ctl{gap:4px;padding:6px 8px;flex-wrap:nowrap}.board>.ctl .ctl-t,.board>.ctl kbd{display:none}.board>.ctl button{padding:0 9px;min-height:36px;font-size:13px}.board>.ctl .ctl-m{font-size:0;gap:4px;padding-left:6px;margin-left:2px}}
+@media(max-width:1600px){.ctl{gap:4px;padding:6px 8px;flex-wrap:nowrap}.ctl .ctl-t,.ctl kbd{display:none}.ctl button{padding:0 10px;min-height:36px;font-size:13px}}
 .fsb.snd{background:#2f6fc4;border-radius:8px}
 /* phone clock row: fixed height so the pause button never moves */
 .tbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;height:48px;margin:0 0 8px}
@@ -947,8 +945,7 @@ function ctlBar(mid){
    <button data-act="tgo" class="${run?'':'pri'}">${run?'❚❚ 暫停':t.st==='pause'?'▶ 繼續':'▶ 開始'}<kbd>Space</kbd></button>
    <button data-act="tadj" data-d="1000">+1 秒<kbd>←</kbd></button><button data-act="tadj" data-d="-1000">−1 秒<kbd>→</kbd></button>
    <button data-act="treset" class="${resetArm&&Date.now()-resetArm<2500?'warn':''}">${resetArm&&Date.now()-resetArm<2500?'再按一次重設':'重設'}<kbd>R</kbd></button>
-   <button data-act="reveal" ${reveal&&m.done&&m.hold&&!m.rv?'class="pri"':'disabled'}>揭曉<kbd>Enter</kbd></button>
-   <span class="ctl-m">比分：<button data-act="mode" data-k="live" class="${reveal?'':'on'}">即時</button><button data-act="mode" data-k="reveal" class="${reveal?'on':''}">終場揭曉</button></span></div>`;
+   ${reveal?`<button data-act="reveal" ${m.done&&m.hold&&!m.rv?'class="pri"':'disabled'}>揭曉<kbd>Enter</kbd></button>`:''}</div>`;
 }
 // knockout bracket: semis → final, with the 3rd-place match set apart on the right
 function bracket(){
